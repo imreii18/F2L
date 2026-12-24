@@ -160,7 +160,6 @@
   .mirror-out h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
   .mirror-out .big { font-family: monospace; font-size: 1.15rem; font-weight: 700; color: var(--accent); word-break: break-word; }
 
-  /* Modal hướng dẫn 6 mặt */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -270,8 +269,10 @@
           <select id="modeSelect" onchange="onModeChange()">
             <option value="base">Mode 1: 41 gốc (FR)</option>
             <option value="dual">Mode 2: 2 tay (FR + FL)</option>
+            <option value="fr">Mode 3: FR (22 case)</option>
+            <option value="fl">Mode 4: FL (19 case)</option>
           </select>
-          <select id="groupFilter">
+          <select id="groupFilter" onchange="onGroupFilterChange()">
             <option value="all">Tất cả 41 thế</option>
             <option value="1">Nhóm 1: Ghép cơ bản / Nhét thẳng (1–4)</option>
             <option value="2">Nhóm 2: Tách cặp & đưa về chuẩn (5–8)</option>
@@ -280,7 +281,6 @@
             <option value="5">Nhóm 5: Góc trong slot (25–30)</option>
             <option value="6">Nhóm 6: Cạnh trong slot (31–36)</option>
             <option value="7">Nhóm 7: Cả góc & cạnh kẹt slot (37–41)</option>
-            <option value="hard">Chỉ các thế khó hay dính y/y'</option>
           </select>
           <button id="startGuideBtn" class="btn btn-green" type="button" onclick="openGuideModal()">🚀 Bấm để bắt đầu</button>
           <button id="scrambleBtn" class="btn" type="button" disabled onclick="nextScramble()">🎲 Scramble mới</button>
@@ -344,8 +344,10 @@
       </h2>
       <div class="controls-row">
         <select id="refModeSelect" onchange="syncModeFromRef()">
-          <option value="base">Mode 1: BASE_CASES (FR gốc)</option>
-          <option value="dual">Mode 2: DUAL_CASES (2 tay)</option>
+          <option value="base">Mode 1: BASE_CASES (41 gốc)</option>
+          <option value="dual">Mode 2: 2 tay (FR + FL)</option>
+          <option value="fr">Mode 3: FR (22 case)</option>
+          <option value="fl">Mode 4: FL (19 case)</option>
         </select>
         <input type="text" id="refSearch" placeholder="Tìm #id, nhóm, alg, scramble..." oninput="renderRefTab()" style="flex:1; min-width:180px;">
         <button class="btn btn-secondary btn-sm" onclick="exportCasesJSON()">📤 Xuất JSON</button>
@@ -365,7 +367,7 @@
           <tbody id="refTableBody"></tbody>
         </table>
       </div>
-      <div class="note" id="refStatus">Test xong bấm Xuất JSON hoặc Copy JS để dán đè vào BASE_CASES / DUAL_CASES trong VS Code.</div>
+      <div class="note" id="refStatus">Test xong bấm Xuất JSON hoặc Copy JS để lưu dữ liệu mode hiện tại.</div>
     </div>
   </section>
 
@@ -406,302 +408,127 @@
 
 <script>
 const BASE_CASES = [
-  {
-    "id": 1,
-    "group": 1,
-    "alg": "U R U' R'",
-    "scramble": "R U R' U'",
-    "img": "assets/f2l/1.png"
-  },
-  {
-    "id": 2,
-    "group": 1,
-    "alg": "y' U' R' U R",
-    "scramble": "R' U' R U y",
-    "img": "assets/f2l/2.png"
-  },
-  {
-    "id": 3,
-    "group": 1,
-    "alg": "y' R' U' R",
-    "scramble": "R' U R y",
-    "img": "assets/f2l/3.png"
-  },
-  {
-    "id": 4,
-    "group": 1,
-    "alg": "R U R'",
-    "scramble": "R U' R'",
-    "img": "assets/f2l/4.png"
-  },
-  {
-    "id": 5,
-    "group": 2,
-    "alg": "U' R U R' U2 R U' R'",
-    "scramble": "R U R' U2 R U' R' U",
-    "img": "assets/f2l/5.png"
-  },
-  {
-    "id": 6,
-    "group": 2,
-    "alg": "y' U R' U' R U R' U2 R",
-    "scramble": "R' U2 R U' R' U R U' y",
-    "img": "assets/f2l/6.png"
-  },
-  {
-    "id": 7,
-    "group": 2,
-    "alg": "U' R U2' R' U2 R U' R'",
-    "scramble": "R U R' U2 R U2 R' U",
-    "img": "assets/f2l/7.png"
-  },
-  {
-    "id": 8,
-    "group": 2,
-    "alg": "y' U R' U2' R U R' U2 R",
-    "scramble": "R' U2 R U' R' U2 R U' y",
-    "img": "assets/f2l/8.png"
-  },
-  {
-    "id": 9,
-    "group": 3,
-    "alg": "U' R U' R' y' U R' U' R",
-    "scramble": "R' U R U' y R U R' U",
-    "img": "assets/f2l/9.png"
-  },
-  {
-    "id": 10,
-    "group": 3,
-    "alg": "U2 R U' R' U' R U R'",
-    "scramble": "R U' R' U R U R' U2",
-    "img": "assets/f2l/10.png"
-  },
-  {
-    "id": 11,
-    "group": 3,
-    "alg": "U' R U2' R' y' U R' U' R",
-    "scramble": "R' U R U' y R U2 R' U",
-    "img": "assets/f2l/11.png"
-  },
-  {
-    "id": 12,
-    "group": 3,
-    "alg": "R U' R' U R U' R' U2 R U' R'",
-    "scramble": "R U R' U2 R U R' U' R U R'",
-    "img": "assets/f2l/12.png"
-  },
-  {
-    "id": 13,
-    "group": 3,
-    "alg": "y' U R' U R U' R' U' R",
-    "scramble": "R' U R U R' U' R U' y",
-    "img": "assets/f2l/13.png"
-  },
-  {
-    "id": 14,
-    "group": 3,
-    "alg": "U' R U' R' U R U R'",
-    "scramble": "R U' R' U' R U R' U",
-    "img": "assets/f2l/14.png"
-  },
-  {
-    "id": 15,
-    "group": 3,
-    "alg": "R U R' U2' R U' R' U R U' R'",
-    "scramble": "R U R' U' R U R' U2 R U' R'",
-    "img": "assets/f2l/15.png"
-  },
-  {
-    "id": 16,
-    "group": 3,
-    "alg": "R U' R' U2 y' R' U' R",
-    "scramble": "R' U R y U2 R U R'",
-    "img": "assets/f2l/16.png"
-  },
-  {
-    "id": 17,
-    "group": 4,
-    "alg": "R U2' R' U' R U R'",
-    "scramble": "R U' R' U R U2 R'",
-    "img": "assets/f2l/17.png"
-  },
-  {
-    "id": 18,
-    "group": 4,
-    "alg": "y' R' U2 R U R' U' R",
-    "scramble": "R' U R U' R' U2 R y",
-    "img": "assets/f2l/18.png"
-  },
-  {
-    "id": 19,
-    "group": 4,
-    "alg": "U R U2' R' U R U' R'",
-    "scramble": "R U R' U' R U2 R' U'",
-    "img": "assets/f2l/19.png"
-  },
-  {
-    "id": 20,
-    "group": 4,
-    "alg": "U' R U' R' R' F R F' R U' R'",
-    "scramble": "R U R' F R' F' R R U R' U",
-    "img": "assets/f2l/20.png"
-  },
-  {
-    "id": 21,
-    "group": 4,
-    "alg": "U2' R U R' U R U' R'",
-    "scramble": "R U R' U' R U' R' U2",
-    "img": "assets/f2l/21.png"
-  },
-  {
-    "id": 22,
-    "group": 4,
-    "alg": "y' U2 R' U' R U' R' U R",
-    "scramble": "R' U' R U R' U R U2 y",
-    "img": "assets/f2l/22.png"
-  },
-  {
-    "id": 23,
-    "group": 4,
-    "alg": "U R U' R' U' R U' R' U R U' R'",
-    "scramble": "R U R' U' R U R' U R U R' U'",
-    "img": "assets/f2l/23.png"
-  },
-  {
-    "id": 24,
-    "group": 4,
-    "alg": "F U R U' R' F' R U' R'",
-    "scramble": "R U R' F R U R' U' F'",
-    "img": "assets/f2l/24.png"
-  },
-  {
-    "id": 25,
-    "group": 5,
-    "alg": "U' R' F R F' R U R'",
-    "scramble": "R U' R' F R' F' R U",
-    "img": "assets/f2l/25.png",
-    "note": ""
-  },
-  {
-    "id": 26,
-    "group": 5,
-    "alg": "U R U' R' F R' F' R",
-    "scramble": "R' F R F' R U R' U'",
-    "img": "assets/f2l/26.png"
-  },
-  {
-    "id": 27,
-    "group": 5,
-    "alg": "R U' R' U R U' R'",
-    "scramble": "R U R' U' R U R'",
-    "img": "assets/f2l/27.png"
-  },
-  {
-    "id": 28,
-    "group": 5,
-    "alg": "y' R' U R U' R' U R",
-    "scramble": "R' U' R U R' U' R y",
-    "img": "assets/f2l/28.png"
-  },
-  {
-    "id": 29,
-    "group": 5,
-    "alg": "R' F R F' U R U' R'",
-    "scramble": "R U R' U' F R' F' R",
-    "img": "assets/f2l/29.png"
-  },
-  {
-    "id": 30,
-    "group": 5,
-    "alg": "R U R' U' R U R'",
-    "scramble": "R U' R' U R U' R'",
-    "img": "assets/f2l/30.png"
-  },
-  {
-    "id": 31,
-    "group": 6,
-    "alg": "U' R' F R F' R U' R'",
-    "scramble": "R U R' F R' F' R U",
-    "img": "assets/f2l/31.png"
-  },
-  {
-    "id": 32,
-    "group": 6,
-    "alg": "U R U' R' U R U' R' U R U' R'",
-    "scramble": "R U R' U' R U R' U' R U R' U'",
-    "img": "assets/f2l/32.png"
-  },
-  {
-    "id": 33,
-    "group": 6,
-    "alg": "U' R U' R' U2 R U' R'",
-    "scramble": "R U R' U2 R U R' U",
-    "img": "assets/f2l/33.png"
-  },
-  {
-    "id": 34,
-    "group": 6,
-    "alg": "U R U R' U2' R U R'",
-    "scramble": "R U' R' U2 R U' R' U'",
-    "img": "assets/f2l/34.png"
-  },
-  {
-    "id": 35,
-    "group": 6,
-    "alg": "U2' R U R' F R' F' R",
-    "scramble": "R' F R F' R U' R' U2",
-    "img": "assets/f2l/35.png"
-  },
-  {
-    "id": 36,
-    "group": 6,
-    "alg": "U F' U' F U' R U R'",
-    "scramble": "R U' R' U F' U F U'",
-    "img": "assets/f2l/36.png"
-  },
-  {
-    "id": 37,
-    "group": 7,
-    "alg": "R U' R' U y' R' U2' R U R' U2 R",
-    "scramble": "R' U2 R U' R' U2 R y U' R U R'",
-    "img": "assets/f2l/37.png"
-  },
-  {
-    "id": 38,
-    "group": 7,
-    "alg": "R U' R' U' R U R' U2 R U' R'",
-    "scramble": "R U R' U2 R U' R' U R U R'",
-    "img": "assets/f2l/38.png",
-    "note": ""
-  },
-  {
-    "id": 39,
-    "group": 7,
-    "alg": "R U' R' U R U2' R' U R U' R'",
-    "scramble": "R U R' U' R U2 R' U' R U R'",
-    "img": "assets/f2l/39.png"
-  },
-  {
-    "id": 40,
-    "group": 7,
-    "alg": "R U' R' U y' R' U' R U' R' U' R",
-    "scramble": "R' U R U R' U R y U' R U R'",
-    "img": "assets/f2l/40.png"
-  },
-  {
-    "id": 41,
-    "group": 7,
-    "alg": "R U' R' U2 y' R' U' R U' R' U R",
-    "scramble": "R' U' R U R' U R y U2 R U R'",
-    "img": "assets/f2l/41.png"
-  }
+  { "id": 1, "group": 1, "alg": "U R U' R'", "scramble": "R U R' U'", "img": "assets/f2l/1.png" },
+  { "id": 2, "group": 1, "alg": "y' U' R' U R", "scramble": "R' U' R U y", "img": "assets/f2l/2.png" },
+  { "id": 3, "group": 1, "alg": "y' R' U' R", "scramble": "R' U R y", "img": "assets/f2l/3.png" },
+  { "id": 4, "group": 1, "alg": "R U R'", "scramble": "R U' R'", "img": "assets/f2l/4.png" },
+  { "id": 5, "group": 2, "alg": "U' R U R' U2 R U' R'", "scramble": "R U R' U2 R U' R' U", "img": "assets/f2l/5.png" },
+  { "id": 6, "group": 2, "alg": "y' U R' U' R U R' U2 R", "scramble": "R' U2 R U' R' U R U' y", "img": "assets/f2l/6.png" },
+  { "id": 7, "group": 2, "alg": "U' R U2' R' U2 R U' R'", "scramble": "R U R' U2 R U2 R' U", "img": "assets/f2l/7.png" },
+  { "id": 8, "group": 2, "alg": "y' U R' U2' R U R' U2 R", "scramble": "R' U2 R U' R' U2 R U' y", "img": "assets/f2l/8.png" },
+  { "id": 9, "group": 3, "alg": "U' R U' R' y' U R' U' R", "scramble": "R' U R U' y R U R' U", "img": "assets/f2l/9.png" },
+  { "id": 10, "group": 3, "alg": "U2 R U' R' U' R U R'", "scramble": "R U' R' U R U R' U2", "img": "assets/f2l/10.png" },
+  { "id": 11, "group": 3, "alg": "U' R U2' R' y' U R' U' R", "scramble": "R' U R U' y R U2 R' U", "img": "assets/f2l/11.png" },
+  { "id": 12, "group": 3, "alg": "R U' R' U R U' R' U2 R U' R'", "scramble": "R U R' U2 R U R' U' R U R'", "img": "assets/f2l/12.png" },
+  { "id": 13, "group": 3, "alg": "y' U R' U R U' R' U' R", "scramble": "R' U R U R' U' R U' y", "img": "assets/f2l/13.png" },
+  { "id": 14, "group": 3, "alg": "U' R U' R' U R U R'", "scramble": "R U' R' U' R U R' U", "img": "assets/f2l/14.png" },
+  { "id": 15, "group": 3, "alg": "R U R' U2' R U' R' U R U' R'", "scramble": "R U R' U' R U R' U2 R U' R'", "img": "assets/f2l/15.png" },
+  { "id": 16, "group": 3, "alg": "R U' R' U2 y' R' U' R", "scramble": "R' U R y U2 R U R'", "img": "assets/f2l/16.png" },
+  { "id": 17, "group": 4, "alg": "R U2' R' U' R U R'", "scramble": "R U' R' U R U2 R'", "img": "assets/f2l/17.png" },
+  { "id": 18, "group": 4, "alg": "y' R' U2 R U R' U' R", "scramble": "R' U R U' R' U2 R y", "img": "assets/f2l/18.png" },
+  { "id": 19, "group": 4, "alg": "U R U2' R' U R U' R'", "scramble": "R U R' U' R U2 R' U'", "img": "assets/f2l/19.png" },
+  { "id": 20, "group": 4, "alg": "U' R U' R' R' F R F' R U' R'", "scramble": "R U R' F R' F' R R U R' U", "img": "assets/f2l/20.png" },
+  { "id": 21, "group": 4, "alg": "U2' R U R' U R U' R'", "scramble": "R U R' U' R U' R' U2", "img": "assets/f2l/21.png" },
+  { "id": 22, "group": 4, "alg": "y' U2 R' U' R U' R' U R", "scramble": "R' U' R U R' U R U2 y", "img": "assets/f2l/22.png" },
+  { "id": 23, "group": 4, "alg": "U R U' R' U' R U' R' U R U' R'", "scramble": "R U R' U' R U R' U R U R' U'", "img": "assets/f2l/23.png" },
+  { "id": 24, "group": 4, "alg": "F U R U' R' F' R U' R'", "scramble": "R U R' F R U R' U' F'", "img": "assets/f2l/24.png" },
+  { "id": 25, "group": 5, "alg": "U' R' F R F' R U R'", "scramble": "R U' R' F R' F' R U", "img": "assets/f2l/25.png", "note": "" },
+  { "id": 26, "group": 5, "alg": "U R U' R' F R' F' R", "scramble": "R' F R F' R U R' U'", "img": "assets/f2l/26.png" },
+  { "id": 27, "group": 5, "alg": "R U' R' U R U' R'", "scramble": "R U R' U' R U R'", "img": "assets/f2l/27.png" },
+  { "id": 28, "group": 5, "alg": "y' R' U R U' R' U R", "scramble": "R' U' R U R' U' R y", "img": "assets/f2l/28.png" },
+  { "id": 29, "group": 5, "alg": "R' F R F' U R U' R'", "scramble": "R U R' U' F R' F' R", "img": "assets/f2l/29.png" },
+  { "id": 30, "group": 5, "alg": "R U R' U' R U R'", "scramble": "R U' R' U R U' R'", "img": "assets/f2l/30.png" },
+  { "id": 31, "group": 6, "alg": "U' R' F R F' R U' R'", "scramble": "R U R' F R' F' R U", "img": "assets/f2l/31.png" },
+  { "id": 32, "group": 6, "alg": "U R U' R' U R U' R' U R U' R'", "scramble": "R U R' U' R U R' U' R U R' U'", "img": "assets/f2l/32.png" },
+  { "id": 33, "group": 6, "alg": "U' R U' R' U2 R U' R'", "scramble": "R U R' U2 R U R' U", "img": "assets/f2l/33.png" },
+  { "id": 34, "group": 6, "alg": "U R U R' U2' R U R'", "scramble": "R U' R' U2 R U' R' U'", "img": "assets/f2l/34.png" },
+  { "id": 35, "group": 6, "alg": "U2' R U R' F R' F' R", "scramble": "R' F R F' R U' R' U2", "img": "assets/f2l/35.png" },
+  { "id": 36, "group": 6, "alg": "U F' U' F U' R U R'", "scramble": "R U' R' U F' U F U'", "img": "assets/f2l/36.png" },
+  { "id": 37, "group": 7, "alg": "R U' R' U y' R' U2' R U R' U2 R", "scramble": "R' U2 R U' R' U2 R y U' R U R'", "img": "assets/f2l/37.png" },
+  { "id": 38, "group": 7, "alg": "R U' R' U' R U R' U2 R U' R'", "scramble": "R U R' U2 R U' R' U R U R'", "img": "assets/f2l/38.png", "note": "" },
+  { "id": 39, "group": 7, "alg": "R U' R' U R U2' R' U R U' R'", "scramble": "R U R' U' R U2 R' U' R U R'", "img": "assets/f2l/39.png" },
+  { "id": 40, "group": 7, "alg": "R U' R' U y' R' U' R U' R' U' R", "scramble": "R' U R U R' U R y U' R U R'", "img": "assets/f2l/40.png" },
+  { "id": 41, "group": 7, "alg": "R U' R' U2 y' R' U' R U' R' U R", "scramble": "R' U' R U R' U R y U2 R U R'", "img": "assets/f2l/41.png" }
 ];
 
-const DUAL_CASES = [];
+const FR_IDS = new Set([
+  1, 4, 5, 7, 10, 12, 14, 15, 17, 19, 21, 23, 26, 27, 30, 31, 32, 33, 35, 37, 39, 40
+]);
+
+const FL_MIRROR_FROM_FR = {
+  2: 1, 3: 4, 6: 5, 8: 7, 9: 10, 11: 12, 13: 14, 16: 15, 18: 17, 20: 19,
+  22: 21, 24: 23, 25: 26, 28: 27, 29: 30, 34: 33, 36: 35, 38: 39, 41: 40
+};
+
+function parseMove(move) {
+  const clean = move.replace(/[()]/g, "").trim();
+  const m = clean.match(/^([A-Za-z]+)(2'|2|')?$/);
+  if (!m) return { face: clean, mod: "" };
+  return { face: m[1], mod: m[2] || "" };
+}
+
+function invertMove(move) {
+  const { face, mod } = parseMove(move);
+  if (!face) return "";
+  if (mod === "2'") return `${face}2`;
+  if (mod === "2") return `${face}2'`;
+  if (mod === "'") return face;
+  return `${face}'`;
+}
+
+function mirrorMoveToFL(move) {
+  const { face, mod } = parseMove(move);
+  if (!face) return "";
+  if (face === "R") return invertMove(`L${mod}`);
+  if (face === "L") return invertMove(`R${mod}`);
+  return invertMove(`${face}${mod}`);
+}
+
+function mirrorAlgToFL(alg) {
+  return alg.trim().split(/\s+/).filter(Boolean).map(mirrorMoveToFL).join(" ");
+}
+
+function scrambleFromAlg(alg) {
+  return alg.trim().split(/\s+/).filter(Boolean).reverse().map(invertMove).join(" ");
+}
+
+function buildTwoHandCases(baseCases) {
+  const byId = Object.fromEntries(baseCases.map((c) => [c.id, c]));
+
+  const frCases = baseCases
+    .filter((c) => FR_IDS.has(c.id))
+    .map((c) => ({ ...c, slot: "FR" }));
+
+  const flCases = Object.entries(FL_MIRROR_FROM_FR).map(([flIdStr, frId]) => {
+    const flId = Number(flIdStr);
+    const base = byId[flId] || { id: flId };
+    const src = byId[frId];
+    const flAlg = mirrorAlgToFL(src.alg);
+    return {
+      ...base,
+      slot: "FL",
+      mirrorFromId: frId,
+      alg: flAlg,
+      scramble: scrambleFromAlg(flAlg)
+    };
+  });
+
+  return { frCases, flCases };
+}
+
+const { frCases: FR_CASES, flCases: FL_CASES } = buildTwoHandCases(BASE_CASES);
 
 const OVERRIDE_KEYS = {
   base: 'f2l_base_overrides_v1',
-  dual: 'f2l_dual_overrides_v1'
+  dual: 'f2l_dual_overrides_v1',
+  fr: 'f2l_fr_overrides_v1',
+  fl: 'f2l_fl_overrides_v1'
+};
+const MODE_LABELS = {
+  base: 'Mode 1 (BASE_CASES)',
+  dual: 'Mode 2 (2 tay FR + FL)',
+  fr: 'Mode 3 (FR)',
+  fl: 'Mode 4 (FL)'
 };
 const openEditIds = new Set();
 let guideRead = false;
@@ -726,22 +553,55 @@ function closeGuideModal() {
 }
 
 function getCurrentMode() {
-  return modeSelect.value === 'dual' ? 'dual' : 'base';
+  const v = modeSelect.value;
+  if (v === 'dual' || v === 'fr' || v === 'fl') return v;
+  return 'base';
 }
+
 function getSourceCases(mode = getCurrentMode()) {
-  return mode === 'dual' ? DUAL_CASES : BASE_CASES;
+  if (mode === 'fr') return FR_CASES.map(c => ({ ...c, _slot: 'fr' }));
+  if (mode === 'fl') return FL_CASES.map(c => ({ ...c, _slot: 'fl' }));
+  if (mode === 'dual') {
+    return [
+      ...FR_CASES.map(c => ({ ...c, _slot: 'fr' })),
+      ...FL_CASES.map(c => ({ ...c, _slot: 'fl' }))
+    ];
+  }
+  return BASE_CASES.map(c => ({ ...c, _slot: 'base' }));
 }
+
 function loadOverrides(mode = getCurrentMode()) {
+  if (mode === 'dual') {
+    return {
+      fr: loadOverrides('fr'),
+      fl: loadOverrides('fl')
+    };
+  }
   try {
     return JSON.parse(localStorage.getItem(OVERRIDE_KEYS[mode]) || '{}');
   } catch {
     return {};
   }
 }
+
 function saveOverrides(map, mode = getCurrentMode()) {
+  if (mode === 'dual') return;
   localStorage.setItem(OVERRIDE_KEYS[mode], JSON.stringify(map));
 }
+
 function getCases(mode = getCurrentMode()) {
+  if (mode === 'dual') {
+    const frOverrides = loadOverrides('fr');
+    const flOverrides = loadOverrides('fl');
+    return getSourceCases('dual').map(c => {
+      const map = c._slot === 'fl' ? flOverrides : frOverrides;
+      const patch = map[c.id];
+      const merged = patch ? { ...c, ...patch, _edited: true } : { ...c, _edited: false };
+      merged.img = getCaseImgSrc(merged);
+      return merged;
+    });
+  }
+
   const overrides = loadOverrides(mode);
   return getSourceCases(mode).map(c => {
     const patch = overrides[c.id];
@@ -750,37 +610,60 @@ function getCases(mode = getCurrentMode()) {
     return merged;
   });
 }
-function saveOverride(id, patch, mode = getCurrentMode()) {
-  const overrides = loadOverrides(mode);
+
+function resolveOverrideMode(mode = getCurrentMode(), slot = '') {
+  if (mode !== 'dual') return mode;
+  return slot.toLowerCase() === 'fl' ? 'fl' : 'fr';
+}
+
+function saveOverride(id, patch, mode = getCurrentMode(), slot = '') {
+  const targetMode = resolveOverrideMode(mode, slot);
+  const overrides = loadOverrides(targetMode);
   overrides[id] = { ...(overrides[id] || {}), ...patch };
-  saveOverrides(overrides, mode);
+  saveOverrides(overrides, targetMode);
   if (currentTrial && currentTrial.id === id && getCurrentMode() === mode) {
     currentTrial = { ...currentTrial, ...patch, img: getCaseImgSrc({ ...currentTrial, ...patch }), _edited: true };
   }
 }
-function resetOverride(id, mode = getCurrentMode()) {
-  const overrides = loadOverrides(mode);
+
+function resetOverride(id, mode = getCurrentMode(), slot = '') {
+  const targetMode = resolveOverrideMode(mode, slot);
+  const overrides = loadOverrides(targetMode);
   delete overrides[id];
-  saveOverrides(overrides, mode);
-  const base = getSourceCases(mode).find(c => c.id === id);
+  saveOverrides(overrides, targetMode);
+  const base = getSourceCases(targetMode).find(c => c.id === id);
   if (base && currentTrial && currentTrial.id === id && getCurrentMode() === mode) {
     currentTrial = { ...base, img: getCaseImgSrc(base), _edited: false };
   }
 }
+
 function clearCurrentOverrides() {
   const mode = getCurrentMode();
-  localStorage.removeItem(OVERRIDE_KEYS[mode]);
+  if (mode === 'dual') {
+    localStorage.removeItem(OVERRIDE_KEYS.fr);
+    localStorage.removeItem(OVERRIDE_KEYS.fl);
+  } else {
+    localStorage.removeItem(OVERRIDE_KEYS[mode]);
+  }
   openEditIds.clear();
   renderRefTab();
-  setRefStatus(`Đã reset toàn bộ bản sửa của ${mode === 'dual' ? 'DUAL_CASES' : 'BASE_CASES'}.`);
+  setRefStatus(`Đã reset toàn bộ bản sửa của ${MODE_LABELS[mode]}.`);
 }
+
 function buildExportText(mode = getCurrentMode()) {
-  const varName = mode === 'dual' ? 'DUAL_CASES' : 'BASE_CASES';
-  const clean = getCases(mode).map(({ _edited, ...rest }) => rest);
+  const varName =
+    mode === 'dual' ? 'DUAL_CASES' :
+    mode === 'fr' ? 'FR_CASES' :
+    mode === 'fl' ? 'FL_CASES' : 'BASE_CASES';
+  const clean = getCases(mode).map(({ _edited, _slot, ...rest }) => rest);
   return `const ${varName} = ` + JSON.stringify(clean, null, 2) + ';';
 }
+
 function exportCasesJSON(mode = getCurrentMode()) {
-  const varName = mode === 'dual' ? 'DUAL_CASES' : 'BASE_CASES';
+  const varName =
+    mode === 'dual' ? 'DUAL_CASES' :
+    mode === 'fr' ? 'FR_CASES' :
+    mode === 'fl' ? 'FL_CASES' : 'BASE_CASES';
   const text = buildExportText(mode);
   const blob = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -791,11 +674,16 @@ function exportCasesJSON(mode = getCurrentMode()) {
   URL.revokeObjectURL(url);
   setRefStatus(`Đã tải ${varName}_verified.json.`);
 }
+
 function copyCasesCode(mode = getCurrentMode()) {
-  const varName = mode === 'dual' ? 'DUAL_CASES' : 'BASE_CASES';
+  const varName =
+    mode === 'dual' ? 'DUAL_CASES' :
+    mode === 'fr' ? 'FR_CASES' :
+    mode === 'fl' ? 'FL_CASES' : 'BASE_CASES';
   navigator.clipboard?.writeText(buildExportText(mode));
   setRefStatus(`Đã copy mảng ${varName} vào clipboard.`);
 }
+
 function setRefStatus(msg) {
   document.getElementById('refStatus').textContent = msg;
 }
@@ -807,28 +695,66 @@ function escapeAttr(v) {
     .replace(/>/g, '&gt;');
 }
 
+function syncGroupFilterOptions() {
+  const mode = getCurrentMode();
+  const cases = getCases(mode);
+  const prevVal = groupFilter.value;
+
+  const allOpt = groupFilter.querySelector('option[value="all"]');
+  if (allOpt) {
+    allOpt.textContent =
+      mode === 'fr' ? `Tất cả FR (${cases.length} thế)` :
+      mode === 'fl' ? `Tất cả FL (${cases.length} thế)` :
+      mode === 'dual' ? `Tất cả 2 tay (${cases.length} thế)` :
+      `Tất cả (${cases.length} thế)`;
+  }
+
+  const presentGroups = new Set(cases.map(c => String(c.group ?? '')));
+  [...groupFilter.options].forEach(opt => {
+    if (opt.value === 'all') return;
+    opt.hidden = !presentGroups.has(opt.value);
+  });
+
+  if (groupFilter.selectedOptions[0]?.hidden) {
+    groupFilter.value = 'all';
+  } else {
+    groupFilter.value = prevVal;
+  }
+}
+
+function onGroupFilterChange() {
+  if (guideRead) nextScramble();
+}
+
 function onModeChange() {
   refModeSelect.value = getCurrentMode();
   openEditIds.clear();
+  syncGroupFilterOptions();
   if (guideRead) nextScramble();
   if (document.getElementById('tab-ref').classList.contains('active')) renderRefTab();
 }
 function syncModeFromRef() {
   modeSelect.value = refModeSelect.value;
   openEditIds.clear();
+  syncGroupFilterOptions();
   if (guideRead) nextScramble();
   renderRefTab();
+}
+
+function getEditKey(c) {
+  return `${c._slot || c.slot || 'base'}_${c.id}`;
 }
 
 function renderRefTab() {
   const mode = getCurrentMode();
   refModeSelect.value = mode;
-  const overrides = loadOverrides(mode);
-  const editCount = Object.keys(overrides).length;
+  const rawOverrides = loadOverrides(mode);
+  const editCount = mode === 'dual'
+    ? Object.keys(rawOverrides.fr || {}).length + Object.keys(rawOverrides.fl || {}).length
+    : Object.keys(rawOverrides).length;
   const q = (refSearch.value || '').trim().toLowerCase();
 
-  document.getElementById('refTitle').textContent =
-    mode === 'dual' ? 'Bảng tra cứu — Mode 2 (DUAL_CASES)' : 'Bảng tra cứu — Mode 1 (BASE_CASES)';
+  document.getElementById('refTitle').textContent = `Bảng tra cứu — ${MODE_LABELS[mode]}`;
   document.getElementById('refOverrideBadge').textContent = `${editCount} bản sửa`;
 
   const items = getCases(mode).filter(c => {
@@ -839,33 +765,32 @@ function renderRefTab() {
 
   const tbody = document.getElementById('refTableBody');
   if (!items.length) {
-    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); text-align:center;">${
-      mode === 'dual' ? 'DUAL_CASES đang trống.' : 'Không có case khớp từ khóa.'
-    }</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); text-align:center;">Không có case khớp từ khóa.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = items.map(c => {
-    const isOpen = openEditIds.has(c.id);
+    const editKey = getEditKey(c);
+    const isOpen = openEditIds.has(editKey);
     const imgSrc = escapeAttr(getCaseImgSrc(c));
+    const slotTag = c._slot || c.slot || '';
     const algHtml = `
       <div class="mono" style="color:var(--green); font-weight:600;">${escapeAttr(c.alg || '')}</div>
-      ${mode === 'dual' && c.otherAlg ? `<div class="note">Đối xứng: <span class="mono">${escapeAttr(c.otherAlg)}</span></div>` : ''}
+      ${c.otherAlg ? `<div class="note">Đối xứng: <span class="mono">${escapeAttr(c.otherAlg)}</span></div>` : ''}
       ${c.note ? `<div class="note">${escapeAttr(c.note)}</div>` : ''}
     `;
     const editRow = isOpen ? `
-      <tr id="edit-row-${c.id}">
+      <tr id="edit-row-${escapeAttr(editKey)}">
         <td colspan="4" style="background:var(--card-2);">
           <div class="edit-grid">
-            <input type="text" id="alg-${c.id}" value="${escapeAttr(c.alg || '')}" placeholder="Alg chính">
-            ${mode === 'dual' ? `<input type="text" id="other-${c.id}" value="${escapeAttr(c.otherAlg || '')}" placeholder="Bản đối xứng (FR/FL)">` : ''}
-            <input type="text" id="scr-${c.id}" value="${escapeAttr(c.scramble || '')}" placeholder="Scramble">
-            <input type="text" id="note-${c.id}" value="${escapeAttr(c.note || '')}" placeholder="Ghi chú">
+            <input type="text" id="alg-${escapeAttr(editKey)}" value="${escapeAttr(c.alg || '')}" placeholder="Alg chính">
+            <input type="text" id="scr-${escapeAttr(editKey)}" value="${escapeAttr(c.scramble || '')}" placeholder="Scramble">
+            <input type="text" id="note-${escapeAttr(editKey)}" value="${escapeAttr(c.note || '')}" placeholder="Ghi chú">
           </div>
           <div class="controls-row" style="margin-top:8px; margin-bottom:0;">
-            <button class="btn btn-green btn-sm" onclick="saveCaseUI(${c.id})">Lưu</button>
-            <button class="btn btn-secondary btn-sm" onclick="resetCaseUI(${c.id})">Gốc</button>
-            <button class="btn btn-secondary btn-sm" onclick="toggleEditCase(${c.id})">Đóng</button>
+            <button class="btn btn-green btn-sm" onclick="saveCaseUI(${c.id}, '${escapeAttr(slotTag)}')">Lưu</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetCaseUI(${c.id}, '${escapeAttr(slotTag)}')">Gốc</button>
+            <button class="btn btn-secondary btn-sm" onclick="toggleEditCase('${escapeAttr(editKey)}')">Đóng</button>
           </div>
         </td>
       </tr>
@@ -881,36 +806,36 @@ function renderRefTab() {
         </td>
         <td>${algHtml}</td>
         <td class="mono">${escapeAttr(c.scramble || '')}</td>
-        <td><button class="btn btn-secondary btn-sm" onclick="toggleEditCase(${c.id})">✏️ Sửa</button></td>
+        <td><button class="btn btn-secondary btn-sm" onclick="toggleEditCase('${escapeAttr(editKey)}')">✏️ Sửa</button></td>
       </tr>
       ${editRow}
     `;
   }).join('');
 }
 
-function toggleEditCase(id) {
-  if (openEditIds.has(id)) openEditIds.delete(id);
-  else openEditIds.add(id);
+function toggleEditCase(editKey) {
+  if (openEditIds.has(editKey)) openEditIds.delete(editKey);
+  else openEditIds.add(editKey);
   renderRefTab();
 }
-function saveCaseUI(id) {
+function saveCaseUI(id, slot = '') {
   const mode = getCurrentMode();
+  const editKey = `${slot || mode}_${id}`;
   const patch = {
-    alg: document.getElementById('alg-' + id).value.trim(),
-    scramble: document.getElementById('scr-' + id).value.trim(),
-    note: document.getElementById('note-' + id).value.trim()
+    alg: document.getElementById('alg-' + editKey).value.trim(),
+    scramble: document.getElementById('scr-' + editKey).value.trim(),
+    note: document.getElementById('note-' + editKey).value.trim()
   };
-  const otherEl = document.getElementById('other-' + id);
-  if (otherEl) patch.otherAlg = otherEl.value.trim();
-  saveOverride(id, patch, mode);
-  openEditIds.delete(id);
+  saveOverride(id, patch, mode, slot);
+  openEditIds.delete(editKey);
   renderRefTab();
-  setRefStatus(`Đã lưu #${id} vào localStorage.`);
+  setRefStatus(`Đã lưu #${id}${slot ? ' (' + slot.toUpperCase() + ')' : ''} vào localStorage.`);
 }
-function resetCaseUI(id) {
+function resetCaseUI(id, slot = '') {
   const mode = getCurrentMode();
-  resetOverride(id, mode);
-  openEditIds.delete(id);
+  const editKey = `${slot || mode}_${id}`;
+  resetOverride(id, mode, slot);
+  openEditIds.delete(editKey);
   renderRefTab();
   setRefStatus(`Đã khôi phục #${id} về bản gốc.`);
 }
@@ -1005,8 +930,7 @@ function nextScramble() {
   const source = getCases(mode);
   const grp = groupFilter.value;
   let pool = source;
-  if (grp === 'hard') pool = source.filter(c => c.hard);
-  else if (grp !== 'all') pool = source.filter(c => c.group === Number(grp));
+  if (grp !== 'all') pool = source.filter(c => c.group === Number(grp));
 
   if (!pool.length) {
     currentTrial = null;
@@ -1093,7 +1017,7 @@ function mirrorMove(m) {
   else if ('UDFBudfbyz'.includes(face)) { suf = suf === '' ? "'" : suf === "'" ? '' : '2'; }
   return face + suf;
 }
-function invertMove(m) {
+function invertMoveTool(m) {
   const match = m.match(/^([RLUDFBrludfbxyzMES])(2|'|2'|'2)?$/);
   if (!match) return m;
   const face = match[1], suf = match[2] || '';
@@ -1109,11 +1033,12 @@ function updateMirrorTool() {
   }
   const mirToks = toks.map(mirrorMove);
   outMirror.textContent = mirToks.join(' ');
-  outInv.textContent = toks.slice().reverse().map(invertMove).join(' ');
-  outMirrorInv.textContent = mirToks.slice().reverse().map(invertMove).join(' ');
+  outInv.textContent = toks.slice().reverse().map(invertMoveTool).join(' ');
+  outMirrorInv.textContent = mirToks.slice().reverse().map(invertMoveTool).join(' ');
   outCount.textContent = String(toks.length);
 }
 
+syncGroupFilterOptions();
 renderRefTab();
 </script>
 </body>
