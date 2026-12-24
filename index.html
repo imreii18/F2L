@@ -262,7 +262,7 @@
     <div class="stack-v">
       <div class="card">
         <h2>
-          <span>Scramble & Điều khiển</span>
+          <span>Scramble &amp; Điều khiển</span>
           <span id="caseCounter" class="badge badge-group">Chưa sẵn sàng</span>
         </h2>
         <div class="controls-row">
@@ -275,12 +275,12 @@
           <select id="groupFilter" onchange="onGroupFilterChange()">
             <option value="all">Tất cả 41 thế</option>
             <option value="1">Nhóm 1: Ghép cơ bản / Nhét thẳng (1–4)</option>
-            <option value="2">Nhóm 2: Tách cặp & đưa về chuẩn (5–8)</option>
+            <option value="2">Nhóm 2: Tách cặp &amp; đưa về chuẩn (5–8)</option>
             <option value="3">Nhóm 3: Góc đúng tầng, cạnh sai/ngược (9–16)</option>
             <option value="4">Nhóm 4: Cặp dính sai / Góc úp–ngửa (17–24)</option>
             <option value="5">Nhóm 5: Góc trong slot (25–30)</option>
             <option value="6">Nhóm 6: Cạnh trong slot (31–36)</option>
-            <option value="7">Nhóm 7: Cả góc & cạnh kẹt slot (37–41)</option>
+            <option value="7">Nhóm 7: Cả góc &amp; cạnh kẹt slot (37–41)</option>
           </select>
           <button id="startGuideBtn" class="btn btn-green" type="button" onclick="openGuideModal()">🚀 Bấm để bắt đầu</button>
           <button id="scrambleBtn" class="btn" type="button" disabled onclick="nextScramble()">🎲 Scramble mới</button>
@@ -373,7 +373,7 @@
 
   <section id="tab-mirror" class="panel">
     <div class="card">
-      <h2>Công cụ Lật gương & Nghịch đảo</h2>
+      <h2>Công cụ Lật gương &amp; Nghịch đảo</h2>
       <div class="controls-row">
         <input type="text" id="mirrorInput" placeholder="Nhập công thức để test lật gương..." oninput="updateMirrorTool()" style="flex:1; font-family:monospace;">
         <button class="btn btn-secondary" onclick="mirrorInput.value=''; updateMirrorTool();">Xóa</button>
@@ -942,7 +942,7 @@ function nextScramble() {
   }
   currentTrial = pool[Math.floor(Math.random() * pool.length)];
   scrambleDisplay.textContent = currentTrial.scramble || '';
-  caseCounter.textContent = `F2L #${currentTrial.id}`;
+  caseCounter.textContent = 'Đang ẩn đáp án';
   answerBox.classList.remove('show');
   hideAnswerImg();
   resetTimerOnly();
