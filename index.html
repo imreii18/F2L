@@ -31,13 +31,18 @@
     user-select: none;
   }
   input, select, code, .scramble-text { -webkit-user-select: text; user-select: text; }
-  .container { max-width: 960px; margin: 0 auto; }
+  .container { max-width: 1160px; margin: 0 auto; }
   header {
     position: relative;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
   }
-  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; justify-self: start; }
   header h1 span { color: var(--accent); }
   .header-brand {
     font-size: 1.35rem;
@@ -45,16 +50,32 @@
     letter-spacing: 0.04em;
     color: #7dd3fc;
     text-decoration: none;
+    justify-self: center;
+    text-align: center;
   }
   .header-brand:hover { text-decoration: underline; }
-  @media (min-width: 720px) {
-    .header-brand {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-    }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-self: end; justify-content: flex-end; }
+  @media (max-width: 820px) {
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
   }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  header h1 {
+    order: 1;
+  }
+  .header-brand {
+    order: 2;
+    margin-left: auto;
+    text-align: right;
+  }
+  .tabs {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
   .tab-btn {
     background: var(--card); color: var(--muted); border: 1px solid var(--border);
     padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
@@ -83,6 +104,7 @@
   button.btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
   button.btn-green { background: var(--green); color: #052e16; }
   button.btn-red { background: var(--red); color: #450a0a; }
+  button.btn-amber { background: var(--amber); color: #451a03; }
   .scramble-box {
     background: var(--card-2); border: 1px dashed var(--accent); border-radius: 10px;
     padding: 18px 14px; text-align: center; margin-bottom: 12px;
@@ -183,11 +205,20 @@
     padding: 32px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   }
+  .guide-modal.warn-modal {
+    border-color: var(--amber);
+    width: min(560px, 100%);
+    padding: 26px;
+  }
   .guide-modal h3 {
     font-size: 1.55rem;
     color: #e0f2fe;
     padding-right: 48px;
     margin-bottom: 16px;
+  }
+  .guide-modal.warn-modal h3 {
+    font-size: 1.25rem;
+    color: #fcd34d;
   }
   .guide-close {
     position: absolute;
@@ -211,9 +242,14 @@
     font-size: 1.2rem;
     color: var(--text);
   }
+  .guide-modal.warn-modal .guide-list {
+    font-size: 0.98rem;
+    gap: 10px;
+  }
   .guide-list .guide-ready b { color: var(--accent); }
   .guide-list .guide-ok b { color: var(--green); }
   .guide-list .guide-bad b { color: var(--red); }
+  .guide-list .guide-warn b { color: var(--amber); }
   .guide-note {
     margin-top: 18px;
     padding: 16px 18px;
@@ -222,6 +258,13 @@
     border: 1px solid var(--border);
     font-size: 1.08rem;
     color: var(--muted);
+  }
+  .warn-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 18px;
   }
 
   .wn-footer {
@@ -406,6 +449,23 @@
   </div>
 </div>
 
+<div id="editWarnModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editWarnTitle">
+  <div class="guide-modal warn-modal">
+    <button class="guide-close" type="button" aria-label="Đóng cảnh báo" onclick="closeEditWarnModal()">✕</button>
+    <h3 id="editWarnTitle">⚠️ Cảnh báo trước khi sửa case</h3>
+    <ul class="guide-list">
+      <li class="guide-warn"><b>Biết rõ mình đang sửa gì:</b> Chỉ chỉnh sửa khi bạn chắc chắn về công thức, hướng cầm và scramble tương ứng.</li>
+      <li class="guide-bad"><b>Nguy cơ phát sinh lỗi:</b> Sửa sai có thể làm lệch cặp <b>Công thức ↔ Scramble</b>, khiến cube không quay về đủ 6 mặt hoặc lệch đối xứng FR ↔ FL.</li>
+      <li class="guide-ok"><b>Cách khôi phục nếu sai:</b> Bấm nút <b>Gốc</b> ở từng case đã sửa, hoặc bấm <b>♻️ Reset mode</b> ở thanh trên cùng để đưa dữ liệu về bản chuẩn ban đầu.</li>
+    </ul>
+    <div class="warn-actions">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="closeEditWarnModal()">Hủy</button>
+      <button class="btn btn-amber btn-sm" type="button" onclick="confirmEditCase(true)">Sửa &amp; không nhắc lại phiên này</button>
+      <button class="btn btn-green btn-sm" type="button" onclick="confirmEditCase(false)">Đã hiểu, mở sửa</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const BASE_CASES = [
   { "id": 1, "group": 1, "alg": "U R U' R'", "scramble": "R U R' U'", "img": "assets/f2l/1.png" },
@@ -532,6 +592,8 @@ const MODE_LABELS = {
 };
 const openEditIds = new Set();
 let guideRead = false;
+let pendingEditKey = null;
+let skipEditWarnSession = false;
 
 function getCaseImgSrc(c) {
   return (c && c.img) || `assets/f2l/${c.id}.png`;
@@ -550,6 +612,26 @@ function closeGuideModal() {
   if (scrambleBtn) scrambleBtn.disabled = false;
   if (startBtn) startBtn.textContent = '📖 Xem lại hướng dẫn';
   nextScramble();
+}
+
+function openEditWarnModal(editKey) {
+  pendingEditKey = editKey;
+  const modal = document.getElementById('editWarnModal');
+  if (modal) modal.classList.add('is-open');
+}
+function closeEditWarnModal() {
+  pendingEditKey = null;
+  const modal = document.getElementById('editWarnModal');
+  if (modal) modal.classList.remove('is-open');
+}
+function confirmEditCase(skipFuture) {
+  if (skipFuture) skipEditWarnSession = true;
+  const key = pendingEditKey;
+  closeEditWarnModal();
+  if (key) {
+    openEditIds.add(key);
+    renderRefTab();
+  }
 }
 
 function getCurrentMode() {
@@ -814,8 +896,16 @@ function renderRefTab() {
 }
 
 function toggleEditCase(editKey) {
-  if (openEditIds.has(editKey)) openEditIds.delete(editKey);
-  else openEditIds.add(editKey);
+  if (openEditIds.has(editKey)) {
+    openEditIds.delete(editKey);
+    renderRefTab();
+    return;
+  }
+  if (!skipEditWarnSession) {
+    openEditWarnModal(editKey);
+    return;
+  }
+  openEditIds.add(editKey);
   renderRefTab();
 }
 function saveCaseUI(id, slot = '') {
@@ -888,9 +978,14 @@ timerPad.addEventListener('pointerup', e => { e.preventDefault(); handleTimerUp(
 timerPad.addEventListener('pointercancel', () => { if (timerState !== 'running') resetTimerOnly(); });
 
 document.addEventListener('keydown', e => {
-  const modal = document.getElementById('guideModal');
-  if (modal && modal.classList.contains('is-open')) {
+  const guideModal = document.getElementById('guideModal');
+  if (guideModal && guideModal.classList.contains('is-open')) {
     if (e.code === 'Escape') closeGuideModal();
+    return;
+  }
+  const warnModal = document.getElementById('editWarnModal');
+  if (warnModal && warnModal.classList.contains('is-open')) {
+    if (e.code === 'Escape') closeEditWarnModal();
     return;
   }
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
@@ -902,8 +997,10 @@ document.addEventListener('keydown', e => {
   else if (e.key === '2') markResult(false);
 });
 document.addEventListener('keyup', e => {
-  const modal = document.getElementById('guideModal');
-  if (modal && modal.classList.contains('is-open')) return;
+  const guideModal = document.getElementById('guideModal');
+  if (guideModal && guideModal.classList.contains('is-open')) return;
+  const warnModal = document.getElementById('editWarnModal');
+  if (warnModal && warnModal.classList.contains('is-open')) return;
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); handleTimerUp(); }
 });
