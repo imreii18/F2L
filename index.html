@@ -58,6 +58,11 @@
     background: var(--accent); color: #082f49; border: none; border-radius: 8px;
     padding: 9px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
   }
+  button.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+  }
   button.btn-sm { padding: 6px 10px; font-size: 0.82rem; }
   button.btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
   button.btn-green { background: var(--green); color: #052e16; }
@@ -115,6 +120,71 @@
   .mirror-out { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
   .mirror-out h3 { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
   .mirror-out .big { font-family: monospace; font-size: 1.15rem; font-weight: 700; color: var(--accent); word-break: break-word; }
+
+  /* Modal hướng dẫn 6 mặt */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    display: none;
+    place-items: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.is-open {
+    display: grid;
+  }
+  .guide-modal {
+    position: relative;
+    width: min(720px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .guide-modal h3 {
+    font-size: 1.55rem;
+    color: #e0f2fe;
+    padding-right: 48px;
+    margin-bottom: 16px;
+  }
+  .guide-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .guide-list {
+    padding-left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  .guide-list .guide-ready b { color: var(--accent); }
+  .guide-list .guide-ok b { color: var(--green); }
+  .guide-list .guide-bad b { color: var(--red); }
+  .guide-note {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    font-size: 1.08rem;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
@@ -133,7 +203,7 @@
       <div class="card">
         <h2>
           <span>Scramble & Điều khiển</span>
-          <span id="caseCounter" class="badge badge-group">Trống</span>
+          <span id="caseCounter" class="badge badge-group">Chưa sẵn sàng</span>
         </h2>
         <div class="controls-row">
           <select id="modeSelect" onchange="onModeChange()">
@@ -151,11 +221,12 @@
             <option value="7">Nhóm 7: Cả góc & cạnh kẹt slot (37–41)</option>
             <option value="hard">Chỉ các thế khó hay dính y/y'</option>
           </select>
-          <button class="btn" onclick="nextScramble()">🎲 Scramble mới</button>
+          <button id="startGuideBtn" class="btn btn-green" type="button" onclick="openGuideModal()">🚀 Bấm để bắt đầu</button>
+          <button id="scrambleBtn" class="btn" type="button" disabled onclick="nextScramble()">🎲 Scramble mới</button>
         </div>
         <div class="scramble-box">
           <div class="scramble-label">Drill đi :))</div>
-          <div id="scrambleDisplay" class="scramble-text">Chưa nạp dữ liệu</div>
+          <div id="scrambleDisplay" class="scramble-text">Bấm "Bấm để bắt đầu" &amp; đọc hướng dẫn 6 mặt</div>
         </div>
         <div class="controls-row" style="justify-content: space-between; margin-bottom: 0;">
           <button class="btn btn-secondary" onclick="toggleAnswer()">👁️ Hiện / Ẩn đáp án</button>
@@ -249,6 +320,19 @@
   </section>
 </div>
 
+<div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="guide-modal">
+    <button class="guide-close" type="button" aria-label="Đóng hướng dẫn" onclick="closeGuideModal()">✕</button>
+    <h3 id="guideTitle">Cách dùng &amp; quy tắc kiểm tra 6 mặt</h3>
+    <ul class="guide-list">
+      <li class="guide-ready"><b>Sẵn sàng:</b> Bắt đầu từ cube 6 mặt chuẩn đã được giải setup đúng thế đang hiển thị.</li>
+      <li class="guide-ok"><b>Giải chuẩn công thức:</b> Chạy xong alg → cặp F2L vào đúng slot <b>và</b> cả cube về lại đúng 6 mặt.</li>
+      <li class="guide-bad"><b>Không đúng chuẩn:</b> Vẫn giải được F2L nhưng không quay về 6 mặt cũ, lệch màu, kẹt mảnh, đảo góc/cạnh → kiểm tra lại hướng cầm, tay thuận hoặc biến thể case.</li>
+    </ul>
+    <div class="guide-note">Bấm <b>✕</b> ở góc trên để đóng bảng và mở khóa nút <b>Scramble mới</b>.</div>
+  </div>
+</div>
+
 <script>
 const BASE_CASES = [
   { id:  1, group: 1, alg: "U R U' R'", scramble: "R U R' U'" },
@@ -307,6 +391,22 @@ const OVERRIDE_KEYS = {
   dual: 'f2l_dual_overrides_v1'
 };
 const openEditIds = new Set();
+let guideRead = false;
+
+function openGuideModal() {
+  const modal = document.getElementById('guideModal');
+  if (modal) modal.classList.add('is-open');
+}
+function closeGuideModal() {
+  const modal = document.getElementById('guideModal');
+  if (modal) modal.classList.remove('is-open');
+  guideRead = true;
+  const scrambleBtn = document.getElementById('scrambleBtn');
+  const startBtn = document.getElementById('startGuideBtn');
+  if (scrambleBtn) scrambleBtn.disabled = false;
+  if (startBtn) startBtn.textContent = '📖 Xem lại hướng dẫn';
+  nextScramble();
+}
 
 function getCurrentMode() {
   return modeSelect.value === 'dual' ? 'dual' : 'base';
@@ -391,13 +491,13 @@ function escapeAttr(v) {
 function onModeChange() {
   refModeSelect.value = getCurrentMode();
   openEditIds.clear();
-  nextScramble();
+  if (guideRead) nextScramble();
   if (document.getElementById('tab-ref').classList.contains('active')) renderRefTab();
 }
 function syncModeFromRef() {
   modeSelect.value = refModeSelect.value;
   openEditIds.clear();
-  nextScramble();
+  if (guideRead) nextScramble();
   renderRefTab();
 }
 
@@ -542,15 +642,22 @@ timerPad.addEventListener('pointerup', e => { e.preventDefault(); handleTimerUp(
 timerPad.addEventListener('pointercancel', () => { if (timerState !== 'running') resetTimerOnly(); });
 
 document.addEventListener('keydown', e => {
+  const modal = document.getElementById('guideModal');
+  if (modal && modal.classList.contains('is-open')) {
+    if (e.code === 'Escape') closeGuideModal();
+    return;
+  }
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (!document.getElementById('tab-blind').classList.contains('active')) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handleTimerDown(); }
-  else if (e.key.toLowerCase() === 'n') nextScramble();
+  else if (e.key.toLowerCase() === 'n') { if (guideRead) nextScramble(); else openGuideModal(); }
   else if (e.code === 'Enter') { e.preventDefault(); toggleAnswer(); }
   else if (e.key === '1') markResult(true);
   else if (e.key === '2') markResult(false);
 });
 document.addEventListener('keyup', e => {
+  const modal = document.getElementById('guideModal');
+  if (modal && modal.classList.contains('is-open')) return;
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (e.code === 'Space') { e.preventDefault(); handleTimerUp(); }
 });
@@ -563,6 +670,10 @@ function switchTab(name, btn) {
   if (name === 'ref') renderRefTab();
 }
 function nextScramble() {
+  if (!guideRead) {
+    openGuideModal();
+    return;
+  }
   const mode = getCurrentMode();
   const source = getCases(mode);
   const grp = groupFilter.value;
@@ -665,7 +776,6 @@ function updateMirrorTool() {
   outCount.textContent = String(toks.length);
 }
 
-nextScramble();
 renderRefTab();
 </script>
 </body>
