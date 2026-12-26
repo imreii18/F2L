@@ -93,6 +93,18 @@
   button.btn-sm { padding: 6px 10px; font-size: 0.82rem; }
   button.btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
   button.btn-green { background: var(--green); color: #052e16; }
+  button.btn-nav-flash {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    transition: background 0.08s ease, color 0.08s ease, border-color 0.08s ease;
+  }
+  button.btn-nav-flash:active,
+  button.btn-nav-flash.is-pressed {
+    background: var(--accent);
+    color: #082f49;
+    border-color: var(--accent);
+  }
   button.btn-red { background: var(--red); color: #450a0a; }
   button.btn-amber { background: var(--amber); color: #451a03; }
   .scramble-box {
@@ -524,15 +536,11 @@
           <div id="trainScrambleDisplay" class="scramble-text">—</div>
         </div>
 
-        <div class="controls-row" style="justify-content: space-between; margin-bottom: 0;">
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-secondary" type="button" onclick="toggleTrainAnswer()">👁️ Hiện / Ẩn đáp án</button>
-            <button class="btn btn-secondary" type="button" onclick="copyTrainScramble()">📋 Copy Scramble</button>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-secondary" type="button" onclick="prevTrainCase()">⬅️ Case trước</button>
-            <button class="btn" type="button" onclick="nextTrainCase()">➡️ Case tiếp theo</button>
-          </div>
+        <div class="train-action-grid" style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px;">
+          <button class="btn btn-secondary" type="button" onclick="toggleTrainAnswer()">👁️ Hiện / Ẩn đáp án</button>
+          <button class="btn btn-secondary" type="button" onclick="copyTrainScramble()">📋 Copy Scramble</button>
+          <button class="btn btn-nav-flash" type="button" onclick="prevTrainCase()">⬅️ Case trước</button>
+          <button class="btn btn-nav-flash" type="button" onclick="nextTrainCase()">➡️ Case tiếp theo</button>
         </div>
 
         <div id="trainAnswerBox" class="answer-box">
