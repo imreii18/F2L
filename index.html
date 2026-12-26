@@ -1214,7 +1214,7 @@ function renderTrainStage() {
   const badgeEl = document.getElementById('trainCaseBadge');
 
   ansBox.classList.remove('show');
-  badgeEl.textContent = trainCurrent ? 'Đang ẩn đáp án' : 'Chưa có case';
+  badgeEl.textContent = trainCurrent ? `F2L #${trainCurrent.id} • ${trainCurrent.slot || 'FR'}` : 'Chưa có case';
 
   if (!trainCurrent) {
     imgEl.style.display = 'none';
@@ -1264,7 +1264,7 @@ function toggleTrainAnswer() {
   const showing = ansBox.classList.toggle('show');
   const badgeEl = document.getElementById('trainCaseBadge');
   if (!showing) {
-    badgeEl.textContent = 'Đang ẩn đáp án';
+    badgeEl.textContent = `F2L #${trainCurrent.id} • ${trainCurrent.slot || 'FR'}`;
     return;
   }
   const slot = trainCurrent.slot || 'FR';
