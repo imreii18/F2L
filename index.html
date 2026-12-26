@@ -806,16 +806,25 @@ function getCurrentMode() {
   return 'base';
 }
 
+function compareCaseOrder(a, b) {
+  const idDiff = Number(a.id) - Number(b.id);
+  if (idDiff !== 0) return idDiff;
+  const slotRank = { fr: 0, fl: 1, base: 2 };
+  const sa = slotRank[(a._slot || a.slot || '').toLowerCase()] ?? 9;
+  const sb = slotRank[(b._slot || b.slot || '').toLowerCase()] ?? 9;
+  return sa - sb;
+}
+
 function getSourceCases(mode = getCurrentMode()) {
-  if (mode === 'fr') return FR_CASES.map(c => ({ ...c, _slot: 'fr' }));
-  if (mode === 'fl') return FL_CASES.map(c => ({ ...c, _slot: 'fl' }));
+  if (mode === 'fr') return FR_CASES.map(c => ({ ...c, _slot: 'fr' })).sort(compareCaseOrder);
+  if (mode === 'fl') return FL_CASES.map(c => ({ ...c, _slot: 'fl' })).sort(compareCaseOrder);
   if (mode === 'dual') {
     return [
       ...FR_CASES.map(c => ({ ...c, _slot: 'fr' })),
       ...FL_CASES.map(c => ({ ...c, _slot: 'fl' }))
-    ];
+    ].sort(compareCaseOrder);
   }
-  return BASE_CASES.map(c => ({ ...c, _slot: 'base' }));
+  return BASE_CASES.map(c => ({ ...c, _slot: 'base' })).sort(compareCaseOrder);
 }
 
 function loadOverrides(mode = getCurrentMode()) {
@@ -1109,7 +1118,8 @@ function getTrainGroupItems() {
   const mode = getTrainMode();
   const all = getCases(mode);
   const grp = trainGroupFilter.value;
-  return grp === 'all' ? all : all.filter(c => c.group === Number(grp));
+  const items = grp === 'all' ? all : all.filter(c => c.group === Number(grp));
+  return items.slice().sort(compareCaseOrder);
 }
 function getTrainKey(c) {
   return `${c._slot || c.slot || 'base'}_${c.id}`;
