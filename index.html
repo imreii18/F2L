@@ -420,7 +420,7 @@
         </div>
         <div class="controls-row" style="justify-content: space-between; margin-bottom: 0;">
           <button class="btn btn-secondary" onclick="toggleAnswer()">👁️ Hiện / Ẩn đáp án</button>
-          <button class="btn btn-secondary" onclick="copyScramble()">📋 Copy</button>
+          <button class="btn btn-secondary" onclick="copyScramble()">📋 Copy Scramble</button>
         </div>
         <div id="answerBox" class="answer-box">
           <div class="answer-wrap">
@@ -498,8 +498,8 @@
             <button id="trainScopePickBtn" class="seg-btn" type="button" onclick="setTrainScope('pick')">Chọn case</button>
           </div>
           <div class="seg-group" role="group" aria-label="Thứ tự bốc case">
-            <button id="trainOrderRandBtn" class="seg-btn active" type="button" onclick="setTrainOrder('random')">Ngẫu nhiên</button>
-            <button id="trainOrderSeqBtn" class="seg-btn" type="button" onclick="setTrainOrder('seq')">Tuần tự</button>
+            <button id="trainOrderSeqBtn" class="seg-btn active" type="button" onclick="setTrainOrder('seq')">Tuần tự</button>
+            <button id="trainOrderRandBtn" class="seg-btn" type="button" onclick="setTrainOrder('random')">Ngẫu nhiên</button>
           </div>
           <span id="trainPoolInfo" class="note" style="margin-top:0;"></span>
         </div>
@@ -525,9 +525,12 @@
         </div>
 
         <div class="controls-row" style="justify-content: space-between; margin-bottom: 0;">
-          <button class="btn btn-secondary" type="button" onclick="toggleTrainAnswer()">👁️ Hiện / Ẩn đáp án</button>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-secondary" type="button" onclick="copyTrainScramble()">📋 Copy</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-secondary" type="button" onclick="toggleTrainAnswer()">👁️ Hiện / Ẩn đáp án</button>
+            <button class="btn btn-secondary" type="button" onclick="copyTrainScramble()">📋 Copy Scramble</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-secondary" type="button" onclick="prevTrainCase()">⬅️ Case trước</button>
             <button class="btn" type="button" onclick="nextTrainCase()">➡️ Case tiếp theo</button>
           </div>
         </div>
@@ -1104,10 +1107,11 @@ function resetCaseUI(id, slot = '') {
 
 /* ================= TRAINING MODE ================= */
 let trainScope = 'all'; // 'all' | 'pick'
-let trainOrder = 'random'; // 'random' | 'seq'
+let trainOrder = 'seq'; // 'seq' | 'random'
 let trainSelectedKeys = new Set();
 let trainCurrent = null;
 let trainSeqIdx = 0;
+let trainHistory = [];
 
 function getTrainMode() {
   const v = trainModeSelect.value;
@@ -1197,12 +1201,14 @@ function onTrainModeChange() {
   syncTrainGroupOptions();
   trainSelectedKeys.clear();
   trainSeqIdx = 0;
+  trainHistory = [];
   renderTrainChips();
   nextTrainCase();
 }
 function onTrainGroupChange() {
   trainSelectedKeys.clear();
   trainSeqIdx = 0;
+  trainHistory = [];
   renderTrainChips();
   nextTrainCase();
 }
@@ -1241,6 +1247,13 @@ function nextTrainCase() {
     renderTrainStage();
     return;
   }
+  if (trainCurrent) {
+    const curKey = getTrainKey(trainCurrent);
+    if (!trainHistory.length || trainHistory[trainHistory.length - 1] !== curKey) {
+      trainHistory.push(curKey);
+      if (trainHistory.length > 100) trainHistory.shift();
+    }
+  }
   if (trainOrder === 'seq') {
     trainCurrent = pool[trainSeqIdx % pool.length];
     trainSeqIdx = (trainSeqIdx + 1) % pool.length;
@@ -1257,6 +1270,37 @@ function nextTrainCase() {
     }
   }
   renderTrainStage();
+}
+
+function prevTrainCase() {
+  const pool = getTrainPool();
+  updateTrainPoolInfo();
+  if (!pool.length) {
+    trainCurrent = null;
+    renderTrainStage();
+    return;
+  }
+  if (trainOrder === 'seq') {
+    const curIdx = trainCurrent
+      ? pool.findIndex(c => getTrainKey(c) === getTrainKey(trainCurrent))
+      : -1;
+    const prevIdx = curIdx >= 0
+      ? (curIdx - 1 + pool.length) % pool.length
+      : (trainSeqIdx - 1 + pool.length) % pool.length;
+    trainCurrent = pool[prevIdx];
+    trainSeqIdx = (prevIdx + 1) % pool.length;
+    renderTrainStage();
+    return;
+  }
+  while (trainHistory.length) {
+    const prevKey = trainHistory.pop();
+    const found = pool.find(c => getTrainKey(c) === prevKey);
+    if (found && (!trainCurrent || getTrainKey(found) !== getTrainKey(trainCurrent))) {
+      trainCurrent = found;
+      renderTrainStage();
+      return;
+    }
+  }
 }
 function toggleTrainAnswer() {
   if (!trainCurrent) return;
@@ -1343,6 +1387,7 @@ document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (document.getElementById('tab-train').classList.contains('active')) {
     if (e.key.toLowerCase() === 'n') nextTrainCase();
+    else if (e.key.toLowerCase() === 'p') prevTrainCase();
     else if (e.code === 'Enter') { e.preventDefault(); toggleTrainAnswer(); }
     return;
   }
