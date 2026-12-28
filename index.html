@@ -4,10 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>F2L Trainer</title>
-<link rel="icon" type="image/jpeg" href="icon.jpg?v=2">
-<link rel="apple-touch-icon" href="icon.jpg?v=2">
+<link rel="icon" type="image/jpeg" sizes="any" href="icon.jpg?v=3">
+<link rel="shortcut icon" type="image/jpeg" href="icon.jpg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.jpg?v=3">
 <meta name="apple-mobile-web-app-title" content="F2L Trainer">
 <meta name="theme-color" content="#0f172a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="F2L Trainer — WANGNHAT">
+<meta property="og:description" content="F2L Trainer cho Rubik 3x3: Blind-Test, Tập luyện theo nhóm/case, Tra cứu công thức và Lật gương.">
+<meta property="og:image" content="icon.jpg?v=3">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="F2L Trainer — WANGNHAT">
+<meta name="twitter:image" content="icon.jpg?v=3">
 <style>
   :root {
     --bg: #0f172a;
@@ -54,8 +62,8 @@
     min-height: 56px;
     border-radius: 999px;
     object-fit: cover;
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    border: none;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
     flex-shrink: 0;
   }
   header h1 span { color: var(--accent); }
@@ -418,7 +426,7 @@
 <body>
 <div class="container">
   <header>
-    <h1><img src="icon.jpg?v=2" alt="F2L Trainer Logo" class="header-logo" onerror="this.style.display='none'"><span><span>F2L </span>Trainer</span></h1>
+    <h1><img src="icon.jpg?v=3" alt="F2L Trainer Logo" class="header-logo" onerror="this.style.display='none'"><span><span>F2L </span>Trainer</span></h1>
     <a class="header-brand" href="https://github.com/imreii18/F2L" target="_blank" rel="noopener">WANGNHAT</a>
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('blind', this)">🎯 Blind-Test</button>
@@ -642,7 +650,7 @@
 
   <footer class="wn-footer">
     <span></span>
-    <a class="wn-brand" href="https://github.com/imreii18/F2L" target="_blank" rel="noopener">WangNhat</a>
+    <a class="wn-brand" href="https://github.com/imreii18/F2L" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;"><img src="icon.jpg?v=3" alt="" style="width:22px;height:22px;border-radius:999px;object-fit:cover;" onerror="this.style.display='none'"><span>WangNhat</span></a>
   </footer>
 </div>
 
