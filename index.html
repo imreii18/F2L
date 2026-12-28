@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>F2L Trainer</title>
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<meta name="apple-mobile-web-app-title" content="F2L Trainer">
+<meta name="theme-color" content="#0f172a">
 <style>
   :root {
     --bg: #0f172a;
@@ -42,7 +46,8 @@
     border-bottom: 1px solid var(--border);
     margin-bottom: 16px;
   }
-  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; justify-self: start; }
+  header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; justify-self: start; display: flex; align-items: center; gap: 10px; }
+  .header-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
   header h1 span { color: var(--accent); }
   .header-brand {
     font-size: 1.35rem;
@@ -177,6 +182,17 @@
   .mono { font-family: ui-monospace, Consolas, monospace; }
   .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
   .note { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  .train-notice {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+    color: #e0f2fe;
+    line-height: 1.45;
+  }
+  .train-notice strong { color: var(--accent); }
   .kbd { font-family: monospace; font-size: 0.78rem; background: var(--card); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; }
   .mirror-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   @media (max-width: 600px) { .mirror-box { grid-template-columns: 1fr; } }
@@ -389,7 +405,7 @@
 <body>
 <div class="container">
   <header>
-    <h1><span>F2L </span>Trainer</h1>
+    <h1><img src="icon.jpg" alt="F2L Trainer Logo" class="header-logo" onerror="this.style.display='none'"><span><span>F2L </span>Trainer</span></h1>
     <a class="header-brand" href="https://github.com/imreii18/F2L" target="_blank" rel="noopener">WANGNHAT</a>
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('blind', this)">🎯 Blind-Test</button>
@@ -484,6 +500,10 @@
           <span>🏋️ Tập luyện theo nhóm / case</span>
           <span id="trainCaseBadge" class="badge badge-group">Đang ẩn đáp án</span>
         </h2>
+
+        <div class="train-notice">
+          <strong>Lưu ý:</strong> Tất cả scramble trong trang đều phải bắt đầu từ cube <strong>6 mặt hoàn chỉnh</strong>.
+        </div>
 
         <div class="controls-row">
           <select id="trainModeSelect" onchange="onTrainModeChange()">
@@ -1550,6 +1570,15 @@ function updateMirrorTool() {
   outMirrorInv.textContent = mirToks.slice().reverse().map(invertMoveTool).join(' ');
   outCount.textContent = String(toks.length);
 }
+
+document.querySelectorAll('.btn-nav-flash').forEach(btn => {
+  const press = () => btn.classList.add('is-pressed');
+  const release = () => btn.classList.remove('is-pressed');
+  btn.addEventListener('pointerdown', press);
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', release);
+});
 
 syncGroupFilterOptions();
 syncTrainGroupOptions();
