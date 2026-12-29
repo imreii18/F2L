@@ -901,7 +901,7 @@ const BASE_ALG_FT = {
   "35": "U2' (R U R') (F R' F' R)",
   "36": "U(F' U' F U') (R U R')",
   "37": "(R U' R') (Uy') (R' U2' R) (U R' U2' R)",
-  "38": "(R U' R' U') (R U R') (U2 R U' R')",
+  "38": "(R U' R' U') (R U R') (U2 R U' R')'",
   "39": "(R U' R' U) (R U2' R') (U R U' R')",
   "40": "(R U' R') (Uy') (R' U' R U') (R' U' R)",
   "41": "(R U' R') (U2y') (R' U' R U') (R' U R)"
@@ -911,15 +911,22 @@ function stripParens(str) {
   return String(str || "").replace(/[()（）]/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function splitMoves(str) {
+  const s = stripParens(str).replace(/’/g, "'").replace(/‘/g, "'");
+  const matches = s.match(/[URFDLByrludfbxyzMES](?:2'|'2|2|')?/g);
+  return matches ? matches : [];
+}
+
+
 function mirrorParensToFL(ftAlg) {
   const src = String(ftAlg || "").replace(/’/g, "'").replace(/‘/g, "'");
   const parts = src.split(/([()])/).filter(Boolean);
   return parts.map(part => {
     if (part === "(" || part === ")") return part;
-    const toks = part.trim().split(/\s+/).filter(Boolean);
+    const toks = splitMoves(part);
     if (!toks.length) return "";
     return toks.map(mirrorMoveToFL).join(" ");
-  }).filter(Boolean).join(" ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\)\s+\(/g, ")(");
+  }).filter(Boolean).join(" ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\)\s+\(/g, ") (");
 }
 
 function getDisplayAlg(c) {
@@ -959,11 +966,11 @@ function mirrorMoveToFL(move) {
 }
 
 function mirrorAlgToFL(alg) {
-  return stripParens(alg).split(/\s+/).filter(Boolean).map(mirrorMoveToFL).join(" ");
+  return splitMoves(alg).map(mirrorMoveToFL).join(" ");
 }
 
 function scrambleFromAlg(alg) {
-  return stripParens(alg).split(/\s+/).filter(Boolean).reverse().map(invertMove).join(" ");
+  return splitMoves(alg).reverse().map(invertMove).join(" ");
 }
 
 function buildTwoHandCases(baseCases) {
@@ -1059,7 +1066,7 @@ function moveBase(s, m) {
   }
 }
 function applyMoves3D(s, seq) {
-  for (const tok of stripParens(seq).split(/\s+/).filter(Boolean)) {
+  for (const tok of splitMoves(seq)) {
     const m = tok.match(/^([URFDLBy])(2'|2|')?$/);
     if (!m) continue;
     const reps = m[2]?.includes("2") ? 2 : m[2] === "'" ? 3 : 1;
@@ -1946,15 +1953,16 @@ function renderStats() {
 function resetStats() { stats = { total: 0, ok: 0, history: [] }; renderStats(); }
 function copyScramble() { if (currentTrial?.scramble) navigator.clipboard?.writeText(currentTrial.scramble); }
 
-function tokenize(alg) { return (alg || '').replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean); }
+function tokenize(alg) { return splitMoves(alg); }
 function mirrorMove(m) {
   const match = m.match(/^([RLUDFBrludfbxyzMES])(2|'|2'|'2)?$/);
   if (!match) return m;
   let face = match[1], suf = match[2] || '';
   if (suf === "2'" || suf === "'2") suf = '2';
   const map = { R: 'L', L: 'R', r: 'l', l: 'r' };
-  if (map[face]) { face = map[face]; suf = suf === '' ? "'" : suf === "'" ? '' : '2'; }
-  else if ('UDFBudfbyz'.includes(face)) { suf = suf === '' ? "'" : suf === "'" ? '' : '2'; }
+  const flip2 = (s) => (s === "2'" || s === "'2") ? '2' : s === '2' ? "2'" : s === '' ? "'" : '';
+  if (map[face]) { face = map[face]; suf = flip2(suf); }
+  else if ('UDFBudfbyz'.includes(face)) { suf = flip2(suf); }
   return face + suf;
 }
 function invertMoveTool(m) {
