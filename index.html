@@ -598,7 +598,7 @@
         </div>
         <div class="controls-row" style="justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 0;">
           <div class="note" style="margin-top: 0;">
-            <span class="kbd">Space</span> Giờ • <span class="kbd">N</span> Scramble • <span class="kbd">Enter</span> Đáp án • <span class="kbd">1</span> Đạt • <span class="kbd">2</span> Lỗi
+            <span class="kbd">Space</span> Giờ • <span class="kbd">→</span> Scramble • <span class="kbd">Enter</span> Đáp án • <span class="kbd">1</span> Đạt • <span class="kbd">2</span> Lỗi
           </div>
           <div style="display:flex; gap:8px; flex-shrink: 0;">
             <button class="btn btn-secondary" onclick="resetTimerOnly()">↺ 0.00</button>
@@ -685,6 +685,9 @@
           <button class="btn btn-secondary" type="button" onclick="copyTrainScramble()">📋 Copy Scramble</button>
           <button class="btn btn-nav-flash" type="button" onclick="prevTrainCase()">⬅️ Case trước</button>
           <button class="btn btn-nav-flash" type="button" onclick="nextTrainCase()">➡️ Case tiếp theo</button>
+        </div>
+        <div class="note" style="margin-top: 10px; text-align: center;">
+          <span class="kbd">←</span> Case trước • <span class="kbd">→</span> Case tiếp theo • <span class="kbd">Enter</span> Hiện / Ẩn đáp án
         </div>
 
         <div id="trainAnswerBox" class="answer-box">
@@ -1829,14 +1832,14 @@ document.addEventListener('keydown', e => {
   }
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (document.getElementById('tab-train').classList.contains('active')) {
-    if (e.key.toLowerCase() === 'n') nextTrainCase();
-    else if (e.key.toLowerCase() === 'p') prevTrainCase();
+    if (e.code === 'ArrowRight') { e.preventDefault(); nextTrainCase(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); prevTrainCase(); }
     else if (e.code === 'Enter') { e.preventDefault(); toggleTrainAnswer(); }
     return;
   }
   if (!document.getElementById('tab-blind').classList.contains('active')) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handleTimerDown(); }
-  else if (e.key.toLowerCase() === 'n') { if (guideRead) nextScramble(); else openGuideModal(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); if (guideRead) nextScramble(); else openGuideModal(); }
   else if (e.code === 'Enter') { e.preventDefault(); toggleAnswer(); }
   else if (e.key === '1') markResult(true);
   else if (e.key === '2') markResult(false);
