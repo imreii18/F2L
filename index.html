@@ -183,13 +183,75 @@
     font-size: 0.98rem;
     overflow-wrap: anywhere;
   }
+  #tab-ref .ref-mobile-lbl {
+    display: none;
+  }
   @media (max-width: 640px) {
-    #tab-ref table {
-      table-layout: auto;
-      font-size: 1.04rem;
+    #tab-ref .table-wrap {
+      border: none;
+      overflow-x: visible;
     }
-    #tab-ref th, #tab-ref td {
-      padding: 10px 8px;
+    #tab-ref table,
+    #tab-ref tbody {
+      display: block;
+      width: 100%;
+    }
+    #tab-ref thead {
+      display: none;
+    }
+    #tab-ref tbody tr:not(.ref-edit-row) {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas:
+        "id img act"
+        "alg alg alg"
+        "scr scr scr";
+      align-items: center;
+      gap: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    #tab-ref tbody tr:not(.ref-edit-row) td {
+      display: block;
+      border-bottom: none;
+      padding: 0;
+    }
+    #tab-ref td.ref-td-id { grid-area: id; }
+    #tab-ref td.ref-td-img { grid-area: img; justify-self: center; }
+    #tab-ref td.ref-td-act { grid-area: act; justify-self: end; }
+    #tab-ref td.ref-td-alg {
+      grid-area: alg;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    #tab-ref td.ref-td-scr {
+      grid-area: scr;
+      padding-top: 2px;
+    }
+    #tab-ref .ref-mobile-lbl {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    #tab-ref tbody tr.ref-edit-row {
+      display: block;
+      margin-top: -6px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #tab-ref tbody tr.ref-edit-row td {
+      display: block;
+      padding: 10px 12px;
+      border-bottom: none;
     }
     #tab-ref .ref-thumb {
       width: 96px;
@@ -199,7 +261,7 @@
       font-size: 1.05rem;
     }
     #tab-ref .note {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
     }
   }
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
@@ -801,6 +863,77 @@ const FL_MIRROR_FROM_FR = {
   22: 21, 24: 23, 25: 26, 28: 27, 29: 30, 34: 33, 36: 35, 38: 39, 41: 40
 };
 
+const BASE_ALG_FT = {
+  "1": "(U R U' R')",
+  "2": "y' (U' R' U R)",
+  "3": "y' (R' U' R)",
+  "4": "(R U R')",
+  "5": "U' (R U R') (U2 R U' R')",
+  "6": "(y'U) (R' U' R) (U R' U2' R)",
+  "7": "U' (R U2' R') (U2 R U' R')",
+  "8": "(y'U) (R' U2' R) (U R' U2' R)",
+  "9": "U' (R U' R') (y'U) (R' U' R)",
+  "10": "U2 (R U' R') (U' R U R')",
+  "11": "U' (R U2' R') (y'U) (R' U' R)",
+  "12": "(R U' R') (U R U' R') (U2 R U' R')",
+  "13": "(y'U) (R' U R U') (R' U' R)",
+  "14": "U' (R U' R')U (R U R')",
+  "15": "(R U R' U2') (R U' R') (U R U' R')",
+  "16": "(R U' R') (U2y') (R' U' R)",
+  "17": "(R U2' R' U') (R U R')",
+  "18": "y' (R' U2' R) (U R' U' R)",
+  "19": "U (R U2' R') (U R U' R')",
+  "20": "U' (R U' R') (R' F R F') (R U' R')",
+  "21": "U2' (R U R') (U R U' R')",
+  "22": "(y'U2) (R' U' R) (U' R' U R)",
+  "23": "(U R U' R') (U' R U' R') (U R U' R')",
+  "24": "F (U R U' R') F'(R U' R')",
+  "25": "U' (R' F R F') (R U R')",
+  "26": "U (R U' R') (F R' F' R)",
+  "27": "(R U' R') (U R U' R')",
+  "28": "y' (R' U R) (U' R' U R)",
+  "29": "(R' F R F') (U R U' R')",
+  "30": "(R U R' U') (R U R')",
+  "31": "U' (R' F R F') (R U' R')",
+  "32": "(U R U' R') (U R U' R') (U R U' R')",
+  "33": "U' R U' R'U2 R U' R'",
+  "34": "U (R U R')U2' (R U R')",
+  "35": "U2' (R U R') (F R' F' R)",
+  "36": "U(F' U' F U') (R U R')",
+  "37": "(R U' R') (Uy') (R' U2' R) (U R' U2' R)",
+  "38": "(R U' R' U') (R U R') (U2 R U' R')",
+  "39": "(R U' R' U) (R U2' R') (U R U' R')",
+  "40": "(R U' R') (Uy') (R' U' R U') (R' U' R)",
+  "41": "(R U' R') (U2y') (R' U' R U') (R' U R)"
+};
+
+function stripParens(str) {
+  return String(str || "").replace(/[()（）]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function mirrorParensToFL(ftAlg) {
+  const src = String(ftAlg || "").replace(/’/g, "'").replace(/‘/g, "'");
+  const parts = src.split(/([()])/).filter(Boolean);
+  return parts.map(part => {
+    if (part === "(" || part === ")") return part;
+    const toks = part.trim().split(/\s+/).filter(Boolean);
+    if (!toks.length) return "";
+    return toks.map(mirrorMoveToFL).join(" ");
+  }).filter(Boolean).join(" ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")").replace(/\)\s+\(/g, ")(");
+}
+
+function getDisplayAlg(c) {
+  if (!c) return "";
+  if (c.algFt) return c.algFt;
+  if (c._edited && c.alg && /[()]/.test(c.alg)) return c.alg;
+  const baseFt = BASE_ALG_FT[c.id];
+  if (!baseFt) return c.alg || "";
+  if ((c.slot || c._slot || "").toUpperCase() === "FL") {
+    return mirrorParensToFL(baseFt);
+  }
+  return baseFt;
+}
+
 function parseMove(move) {
   const clean = move.replace(/[()]/g, "").trim();
   const m = clean.match(/^([A-Za-z]+)(2'|2|')?$/);
@@ -826,11 +959,11 @@ function mirrorMoveToFL(move) {
 }
 
 function mirrorAlgToFL(alg) {
-  return alg.trim().split(/\s+/).filter(Boolean).map(mirrorMoveToFL).join(" ");
+  return stripParens(alg).split(/\s+/).filter(Boolean).map(mirrorMoveToFL).join(" ");
 }
 
 function scrambleFromAlg(alg) {
-  return alg.trim().split(/\s+/).filter(Boolean).reverse().map(invertMove).join(" ");
+  return stripParens(alg).split(/\s+/).filter(Boolean).reverse().map(invertMove).join(" ");
 }
 
 function buildTwoHandCases(baseCases) {
@@ -926,7 +1059,7 @@ function moveBase(s, m) {
   }
 }
 function applyMoves3D(s, seq) {
-  for (const tok of (seq || "").trim().split(/\s+/).filter(Boolean)) {
+  for (const tok of stripParens(seq).split(/\s+/).filter(Boolean)) {
     const m = tok.match(/^([URFDLBy])(2'|2|')?$/);
     if (!m) continue;
     const reps = m[2]?.includes("2") ? 2 : m[2] === "'" ? 3 : 1;
@@ -1333,12 +1466,12 @@ function renderRefTab() {
     const isOpen = openEditIds.has(editKey);
     const slotTag = c._slot || c.slot || '';
     const algHtml = `
-      <div class="mono" style="color:var(--green); font-weight:600;">${escapeAttr(c.alg || '')}</div>
+      <div class="mono" style="color:var(--green); font-weight:600;">${escapeAttr(getDisplayAlg(c))}</div>
       ${c.otherAlg ? `<div class="note">Đối xứng: <span class="mono">${escapeAttr(c.otherAlg)}</span></div>` : ''}
       ${c.note ? `<div class="note">${escapeAttr(c.note)}</div>` : ''}
     `;
     const editRow = isOpen ? `
-      <tr id="edit-row-${escapeAttr(editKey)}">
+      <tr id="edit-row-${escapeAttr(editKey)}" class="ref-edit-row">
         <td colspan="5" style="background:var(--card-2);">
           <div class="edit-grid">
             <input type="text" id="alg-${escapeAttr(editKey)}" value="${escapeAttr(c.alg || '')}" placeholder="Alg chính">
@@ -1356,17 +1489,17 @@ function renderRefTab() {
 
     return `
       <tr>
-        <td>
+        <td class="ref-td-id">
           <strong>#${c.id}</strong>
           <div class="note" style="margin-top:2px;">G${c.group}${c.slot ? ' • ' + c.slot : ''}</div>
           ${c._edited ? '<span class="badge badge-edited">đã sửa</span>' : ''}
         </td>
-        <td class="ref-img-col">
+        <td class="ref-img-col ref-td-img">
           <canvas class="ref-thumb" data-ref-key="${escapeAttr(editKey)}" width="128" height="128"></canvas>
         </td>
-        <td>${algHtml}</td>
-        <td class="mono">${escapeAttr(c.scramble || '')}</td>
-        <td><button class="btn btn-secondary btn-sm" onclick="toggleEditCase('${escapeAttr(editKey)}')">✏️ Sửa</button></td>
+        <td class="ref-td-alg"><span class="ref-mobile-lbl">Công thức</span>${algHtml}</td>
+        <td class="ref-td-scr"><span class="ref-mobile-lbl">Scramble</span><div class="mono">${escapeAttr(c.scramble || '')}</div></td>
+        <td class="ref-td-act"><button class="btn btn-secondary btn-sm" onclick="toggleEditCase('${escapeAttr(editKey)}')">✏️ Sửa</button></td>
       </tr>
       ${editRow}
     `;
@@ -1396,7 +1529,7 @@ function saveCaseUI(id, slot = '') {
   const mode = getCurrentMode();
   const editKey = `${slot || mode}_${id}`;
   const patch = {
-    alg: document.getElementById('alg-' + editKey).value.trim(),
+    alg: stripParens(document.getElementById('alg-' + editKey).value.trim()),
     scramble: document.getElementById('scr-' + editKey).value.trim(),
     note: document.getElementById('note-' + editKey).value.trim()
   };
@@ -1621,7 +1754,7 @@ function toggleTrainAnswer() {
     `<span class="badge ${isFR ? 'badge-fr' : 'badge-fl'}">${isFR ? 'FR (Tay phải)' : 'FL (Tay trái)'}</span>` +
     `<span class="badge badge-group">Nhóm ${trainCurrent.group}</span>` +
     (trainCurrent._edited ? `<span class="badge badge-edited">đã sửa</span>` : '');
-  document.getElementById('trainAnswerAlg').textContent = `Lời giải ${slot}: ${trainCurrent.alg}`;
+  document.getElementById('trainAnswerAlg').textContent = `Lời giải ${slot}: ${getDisplayAlg(trainCurrent)}`;
   document.getElementById('trainAnswerNote').textContent = trainCurrent.note || '';
 }
 function copyTrainScramble() {
@@ -1775,7 +1908,7 @@ function toggleAnswer() {
     `<span class="badge badge-group">Nhóm ${currentTrial.group}</span>` +
     (currentTrial._edited ? `<span class="badge badge-edited">đã sửa</span>` : '');
 
-  answerAlg.textContent = `Lời giải ${slot}: ${currentTrial.alg}`;
+  answerAlg.textContent = `Lời giải ${slot}: ${getDisplayAlg(currentTrial)}`;
 
   const cv = document.getElementById('answerCanvas');
   if (cv) {
