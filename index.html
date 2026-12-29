@@ -936,12 +936,11 @@ function getDisplayAlg(c) {
   if (!c) return "";
   if (c.algFt) return c.algFt;
   if (c._edited && c.alg && /[()]/.test(c.alg)) return c.alg;
-  const baseFt = BASE_ALG_FT[c.id];
+  const isFL = (c.slot || c._slot || "").toUpperCase() === "FL";
+  const srcId = (isFL && c.mirrorFromId) ? c.mirrorFromId : c.id;
+  const baseFt = BASE_ALG_FT[srcId];
   if (!baseFt) return c.alg || "";
-  if ((c.slot || c._slot || "").toUpperCase() === "FL") {
-    return mirrorParensToFL(baseFt);
-  }
-  return baseFt;
+  return isFL ? mirrorParensToFL(baseFt) : baseFt;
 }
 
 function parseMove(move) {
