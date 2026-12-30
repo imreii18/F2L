@@ -1059,11 +1059,14 @@
       <div class="wca-bottom-dock">
         <div class="wca-left-panel">
           <div class="wca-actions">
-            <button class="btn btn-green btn-sm" type="button" onclick="recordWcaSolve('OK')">✅ OK</button>
-            <button class="btn btn-amber btn-sm" type="button" onclick="recordWcaSolve('+2')">+2</button>
-            <button class="btn btn-red btn-sm" type="button" onclick="recordWcaSolve('DNF')">DNF</button>
-            <button class="btn btn-secondary btn-sm" type="button" onclick="undoWcaSolve()">↩️</button>
+            <button class="btn btn-green btn-sm" type="button" title="Phím 1" onclick="recordWcaSolve('OK')">✅ OK</button>
+            <button class="btn btn-amber btn-sm" type="button" title="Phím 2" onclick="recordWcaSolve('+2')">+2</button>
+            <button class="btn btn-red btn-sm" type="button" title="Phím 3" onclick="recordWcaSolve('DNF')">DNF</button>
+            <button class="btn btn-secondary btn-sm" type="button" title="Phím Z" onclick="undoWcaSolve()">↩️</button>
             <button class="btn btn-secondary btn-sm" type="button" onclick="resetWcaSession()">🔄</button>
+          </div>
+          <div class="note" style="margin:0; font-size:0.72rem; line-height:1.25; color:var(--muted);">
+            <span class="kbd">Space</span> Giờ • <span class="kbd">→</span> Mới • <span class="kbd">V</span>/<span class="kbd">M</span> 2D • <span class="kbd">C</span> Copy • <span class="kbd">R</span> Thử lại • <span class="kbd">1/2/3</span> OK/+2/DNF • <span class="kbd">Z</span> Hoàn tác
           </div>
           <div class="wca-mini-stats">
             <div class="wca-mini-stat"><b id="wcaBest">—</b>Best</div>
@@ -1076,7 +1079,7 @@
           </div>
         </div>
 
-        <button id="wcaNetOpenBtn" class="wca-net-trigger" type="button" onclick="openWcaNetModal()" title="Mở bản đồ 2D Cube">2D</button>
+        <button id="wcaNetOpenBtn" class="wca-net-trigger" type="button" onclick="openWcaNetModal()" title="Mở bản đồ 2D Cube (Phím V / M)">2D</button>
       </div>
     </div>
   </section>
@@ -2830,13 +2833,32 @@ if (wcaTimerPad) {
   wcaTimerPad.addEventListener('pointercancel', () => { if (wcaTimerState !== 'running') resetWcaTimerOnly(); });
 }
 
+function toggleWcaNetModal() {
+  const modal = document.getElementById('wcaNetModal');
+  if (!modal) return;
+  if (modal.classList.contains('is-open')) closeWcaNetModal();
+  else openWcaNetModal();
+}
+
 // Hook WCA keyboard shortcuts inside global keydown/keyup
 const _origKeyDownHandler = document.onkeydown;
 document.addEventListener('keydown', e => {
-  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const netModal = document.getElementById('wcaNetModal');
+  if (netModal && netModal.classList.contains('is-open')) {
+    if (e.code === 'KeyV' || e.code === 'KeyM') { e.preventDefault(); closeWcaNetModal(); }
+    return;
+  }
   if (!document.getElementById('tab-wca')?.classList.contains('active')) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handleWcaTimerDown(); }
   else if (e.code === 'ArrowRight') { e.preventDefault(); generateWcaScramble(); }
+  else if (e.code === 'KeyV' || e.code === 'KeyM') { e.preventDefault(); toggleWcaNetModal(); }
+  else if (e.code === 'KeyC') { e.preventDefault(); copyWcaScramble(); }
+  else if (e.code === 'KeyR') { e.preventDefault(); retryWcaEngine(); }
+  else if (e.key === '1') { e.preventDefault(); recordWcaSolve('OK'); }
+  else if (e.key === '2') { e.preventDefault(); recordWcaSolve('+2'); }
+  else if (e.key === '3') { e.preventDefault(); recordWcaSolve('DNF'); }
+  else if (e.code === 'KeyZ') { e.preventDefault(); undoWcaSolve(); }
 });
 document.addEventListener('keyup', e => {
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
