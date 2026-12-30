@@ -2421,11 +2421,37 @@ function renderCube2DNet(canvas, seq) {
 
 /* ================= WCA 3x3 SCRAMBLE & TIMER ================= */
 const WCA_STORAGE_KEY = 'f2l_wca_3x3_session_v1';
+const WCA_POOL_STORAGE_KEY = 'f2l_wca_3x3_pool_v1';
+const WCA_POOL_TARGET = 12;
+const WCA_SCRAMBLE_TIMEOUT_MS = 12000;
 let wcaSession = { solves: [] };
+let wcaScramblePool = [];
+let wcaPrefetchPromise = null;
 let wcaCurrentScramble = '';
 let wcaRandomScrambleFn = null;
 let wcaLoadingPromise = null;
 let wcaTimerState = 'idle', wcaHoldTimeout = null, wcaTimerInterval = null, wcaTimerStart = 0;
+
+function loadWcaPool() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WCA_POOL_STORAGE_KEY) || 'null');
+    if (Array.isArray(raw)) {
+      wcaScramblePool = raw.filter(s => typeof s === 'string' && s.trim().length > 10).slice(0, 30);
+    }
+  } catch {}
+}
+function saveWcaPool() {
+  try { localStorage.setItem(WCA_POOL_STORAGE_KEY, JSON.stringify(wcaScramblePool.slice(0, 30))); } catch {}
+}
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`${label} timeout (${Math.round(ms/1000)}s)`)), ms);
+    promise.then(
+      v => { clearTimeout(t); resolve(v); },
+      e => { clearTimeout(t); reject(e); }
+    );
+  });
+}
 
 function loadWcaSession() {
   try {
@@ -2447,23 +2473,47 @@ async function ensureWcaEngine() {
   if (wcaRandomScrambleFn) return wcaRandomScrambleFn;
   if (wcaLoadingPromise) return wcaLoadingPromise;
   setWcaStatus('Đang tải cubing.js...', false);
+
+  const sources = [
+    'https://cdn.jsdelivr.net/npm/cubing@0.42.0/scramble/+esm',
+    'https://cdn.jsdelivr.net/npm/cubing/scramble/+esm',
+    'https://esm.sh/cubing@0.42.0/scramble?target=es2022',
+    'https://cdn.skypack.dev/cubing/scramble'
+  ];
+
   wcaLoadingPromise = (async () => {
-    const mod = await import('https://cdn.skypack.dev/cubing/scramble');
-    if (typeof mod.randomScrambleForEvent !== 'function') {
-      throw new Error('randomScrambleForEvent unavailable');
+    const errors = [];
+    for (const url of sources) {
+      try {
+        const mod = await import(url);
+        if (typeof mod.randomScrambleForEvent === 'function') {
+          wcaRandomScrambleFn = () => mod.randomScrambleForEvent('333');
+          setWcaStatus('WCA Random-State sẵn sàng', true);
+          console.info('[WCA] Loaded from:', url);
+          return wcaRandomScrambleFn;
+        }
+        errors.push(`${url}: thiếu export randomScrambleForEvent`);
+      } catch (err) {
+        const msg = err && err.message ? err.message : String(err);
+        errors.push(`${url}: ${msg}`);
+        console.warn('[WCA] Source failed:', url, err);
+      }
     }
-    wcaRandomScrambleFn = () => mod.randomScrambleForEvent('333');
-    setWcaStatus('WCA Random-State sẵn sàng', true);
-    return wcaRandomScrambleFn;
+    throw new Error(errors.join(' | ') || 'Failed to load cubing/scramble from all CDNs');
   })().catch(err => {
     wcaLoadingPromise = null;
-    setWcaStatus('Lỗi tải WCA (cần mạng)', false);
+    setWcaStatus('Lỗi tải WCA (xem Console)', false);
     const scrEl = document.getElementById('wcaScrambleText');
-    if (scrEl) scrEl.textContent = 'Không tải được bộ sinh WCA. Bấm "Tải lại WCA".';
+    if (scrEl) {
+      const shortErr = String(err && err.message ? err.message : err).slice(0, 180);
+      scrEl.textContent = `Không tải được bộ sinh WCA (${shortErr}). Bấm 🔁 để thử lại.`;
+    }
     const btn = document.getElementById('wcaGenBtn');
-    if (btn) btn.disabled = true;
+    if (btn) btn.disabled = false;
+    console.error('[WCA] All sources failed:', err);
     throw err;
   });
+
   return wcaLoadingPromise;
 }
 async function retryWcaEngine() {
@@ -2473,27 +2523,86 @@ async function retryWcaEngine() {
   if (btn) btn.disabled = false;
   await generateWcaScramble();
 }
+function applyWcaScrambleToUI(text, fromCache) {
+  wcaCurrentScramble = text;
+  const scrEl = document.getElementById('wcaScrambleText');
+  if (scrEl) scrEl.textContent = text || '—';
+  const moves = splitMoves(text);
+  const cntEl = document.getElementById('wcaMoveCount');
+  if (cntEl) cntEl.textContent = `${moves.length} moves${fromCache ? ' • cache' : ''}`;
+  const cap = document.getElementById('wcaNetScrambleCaption');
+  if (cap) cap.textContent = text || '—';
+  renderCube2DNet(document.getElementById('wcaCubeCanvas'), text);
+  resetWcaTimerOnly();
+}
+
+async function fetchOneWcaScramble() {
+  const fn = await ensureWcaEngine();
+  const scrambleObj = await withTimeout(Promise.resolve().then(() => fn()), WCA_SCRAMBLE_TIMEOUT_MS, 'cubing/scramble');
+  return String(scrambleObj?.toString?.() || scrambleObj || '').trim();
+}
+
+function prefetchWcaPool(target = WCA_POOL_TARGET) {
+  if (wcaPrefetchPromise) return wcaPrefetchPromise;
+  if (location.protocol === 'file:') return Promise.resolve();
+  wcaPrefetchPromise = (async () => {
+    try {
+      while (wcaScramblePool.length < target) {
+        const s = await fetchOneWcaScramble();
+        if (!s) break;
+        if (!wcaScramblePool.includes(s) && s !== wcaCurrentScramble) {
+          wcaScramblePool.push(s);
+          saveWcaPool();
+        }
+      }
+    } catch (err) {
+      console.warn('[WCA] Prefetch stopped:', err);
+    } finally {
+      wcaPrefetchPromise = null;
+    }
+  })();
+  return wcaPrefetchPromise;
+}
+
 async function generateWcaScramble() {
   const btn = document.getElementById('wcaGenBtn');
   const scrEl = document.getElementById('wcaScrambleText');
+
+  if (location.protocol === 'file:') {
+    setWcaStatus('Cần chạy qua http/GitHub Pages', false);
+    if (scrEl) {
+      scrEl.textContent = 'Trình duyệt chặn Web Worker của cubing.js khi mở file:// trực tiếp. Hãy mở qua GitHub Pages (https://...) hoặc local server.';
+    }
+    return;
+  }
+
+  // Instant path: pop from pre-generated WCA pool and refill in background
+  if (wcaScramblePool.length > 0) {
+    const nextScr = wcaScramblePool.shift();
+    saveWcaPool();
+    applyWcaScrambleToUI(nextScr, true);
+    setWcaStatus(`WCA sẵn sàng (kho: ${wcaScramblePool.length})`, true);
+    prefetchWcaPool(WCA_POOL_TARGET);
+    return;
+  }
+
   try {
     if (btn) btn.disabled = true;
-    const fn = await ensureWcaEngine();
-    const scrambleObj = await fn();
-    const text = String(scrambleObj?.toString?.() || scrambleObj || '').trim();
-    wcaCurrentScramble = text;
-    if (scrEl) scrEl.textContent = text || '—';
-    const moves = splitMoves(text);
-    const cntEl = document.getElementById('wcaMoveCount');
-    if (cntEl) cntEl.textContent = `${moves.length} moves`;
-    const cap = document.getElementById('wcaNetScrambleCaption');
-    if (cap) cap.textContent = text || '—';
-    renderCube2DNet(document.getElementById('wcaCubeCanvas'), text);
-    resetWcaTimerOnly();
-  } catch {
-    // status already updated
+    if (scrEl && !wcaCurrentScramble) {
+      scrEl.textContent = 'Đang khởi tạo bộ sinh WCA lần đầu (có thể mất vài giây, sau đó sẽ lưu kho để bấm là ra ngay)...';
+    }
+    const text = await fetchOneWcaScramble();
+    applyWcaScrambleToUI(text, false);
+    setWcaStatus('WCA Random-State sẵn sàng', true);
+    prefetchWcaPool(WCA_POOL_TARGET);
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    setWcaStatus('Lỗi / chậm WCA', false);
+    if (scrEl) {
+      scrEl.textContent = `Không sinh được scramble kịp (${msg}). Bấm 🔁 hoặc 🎲 Mới để thử lại.`;
+    }
   } finally {
-    if (btn && wcaRandomScrambleFn) btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 function openWcaNetModal() {
@@ -2662,13 +2771,24 @@ switchTab = function(name, btn) {
     loadWcaSession();
     renderWcaStats();
     if (!wcaCurrentScramble) generateWcaScramble();
-    else renderCube2DNet(document.getElementById('wcaCubeCanvas'), wcaCurrentScramble);
+    else {
+      renderCube2DNet(document.getElementById('wcaCubeCanvas'), wcaCurrentScramble);
+      if (location.protocol !== 'file:' && wcaScramblePool.length < WCA_POOL_TARGET) {
+        prefetchWcaPool(WCA_POOL_TARGET);
+      }
+    }
   }
 };
 
 loadWcaSession();
+loadWcaPool();
 renderWcaStats();
-renderCube2DNet(document.getElementById('wcaCubeCanvas'), '');
+if (wcaScramblePool.length > 0) {
+  applyWcaScrambleToUI(wcaScramblePool[0], true);
+  setWcaStatus(`WCA sẵn sàng (kho: ${wcaScramblePool.length})`, true);
+} else {
+  renderCube2DNet(document.getElementById('wcaCubeCanvas'), '');
+}
 
 syncGroupFilterOptions();
 syncTrainGroupOptions();
