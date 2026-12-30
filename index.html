@@ -2475,10 +2475,10 @@ async function ensureWcaEngine() {
   setWcaStatus('Đang tải cubing.js...', false);
 
   const sources = [
+    'https://esm.sh/cubing@0.42.0/scramble?bundle&target=es2022',
+    'https://esm.sh/cubing/scramble?bundle&target=es2022',
     'https://cdn.jsdelivr.net/npm/cubing@0.42.0/scramble/+esm',
-    'https://cdn.jsdelivr.net/npm/cubing/scramble/+esm',
-    'https://esm.sh/cubing@0.42.0/scramble?target=es2022',
-    'https://cdn.skypack.dev/cubing/scramble'
+    'https://cdn.jsdelivr.net/npm/cubing/scramble/+esm'
   ];
 
   wcaLoadingPromise = (async () => {
@@ -2519,6 +2519,9 @@ async function ensureWcaEngine() {
 async function retryWcaEngine() {
   wcaRandomScrambleFn = null;
   wcaLoadingPromise = null;
+  wcaPrefetchPromise = null;
+  const scrEl = document.getElementById('wcaScrambleText');
+  if (scrEl) scrEl.textContent = 'Đang thử lại bộ sinh WCA...';
   const btn = document.getElementById('wcaGenBtn');
   if (btn) btn.disabled = false;
   await generateWcaScramble();
@@ -2569,11 +2572,7 @@ async function generateWcaScramble() {
   const scrEl = document.getElementById('wcaScrambleText');
 
   if (location.protocol === 'file:') {
-    setWcaStatus('Cần chạy qua http/GitHub Pages', false);
-    if (scrEl) {
-      scrEl.textContent = 'Trình duyệt chặn Web Worker của cubing.js khi mở file:// trực tiếp. Hãy mở qua GitHub Pages (https://...) hoặc local server.';
-    }
-    return;
+    console.warn('[WCA] Running on file:// protocol; module workers may be restricted by browser.');
   }
 
   // Instant path: pop from pre-generated WCA pool and refill in background
