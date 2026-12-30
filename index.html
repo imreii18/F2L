@@ -77,7 +77,83 @@
     text-align: center;
   }
   .header-brand:hover { text-decoration: underline; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; justify-self: end; justify-content: flex-end; }
+  .tabs-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: end;
+    justify-content: flex-end;
+  }
+  .tabs {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 900;
+    background: var(--card-2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 8px;
+    gap: 6px;
+    flex-direction: column;
+    min-width: 215px;
+    box-shadow: 0 14px 34px rgba(2, 6, 23, 0.72);
+  }
+  .tabs.open { display: flex; }
+  .tabs .tab-btn { text-align: left; width: 100%; }
+  .tabs-toggle-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tabs-toggle-btn:hover, .tabs-toggle-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: #7dd3fc;
+  }
+  .tabs-current-pill {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #e0f2fe;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18);
+  }
+  .tabs-current-pill:hover,
+  .tabs-current-pill[aria-expanded="true"] {
+    background: var(--accent);
+    color: #082f49;
+  }
+  .tabs-current-pill .tabs-chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    font-weight: 900;
+    line-height: 1;
+    padding-left: 6px;
+    border-left: 1px solid currentColor;
+    transition: transform 0.15s ease;
+  }
+  .tabs-current-pill[aria-expanded="true"] .tabs-chev {
+    transform: rotate(180deg);
+  }
   @media (max-width: 640px) {
     .header-logo { width: 48px; height: 48px; }
   }
@@ -87,10 +163,11 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      row-gap: 10px;
     }
     header h1 { order: 1; }
-    .header-brand { order: 2; margin-left: auto; text-align: right; }
-    .tabs { order: 3; width: 100%; justify-content: flex-start; }
+    .header-brand { order: 2; margin-left: auto; width: auto; text-align: right; font-size: 1.15rem; }
+    .tabs-wrap { order: 3; width: 100%; justify-content: flex-end; }
   }
   .tab-btn {
     background: var(--card); color: var(--muted); border: 1px solid var(--border);
@@ -531,11 +608,16 @@
   <header>
     <h1><img src="icon.jpg?v=3" alt="F2L Trainer Logo" class="header-logo" onerror="this.style.display='none'"><span><span>F2L </span>Trainer</span></h1>
     <a class="header-brand" href="https://github.com/imreii18/F2L" target="_blank" rel="noopener">WANGNHAT</a>
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('blind', this)">🎯 Blind-Test</button>
-      <button class="tab-btn" onclick="switchTab('train', this)">🏋️ Tập luyện</button>
-      <button class="tab-btn" onclick="switchTab('ref', this)">📚 Tra cứu công thức </button>
-      <button class="tab-btn" onclick="switchTab('mirror', this)">🪞 Cube 3D &amp; Chuyển đổi</button>
+    <div class="tabs-wrap">
+      <button id="activeTabPill" class="tabs-current-pill" type="button" aria-expanded="false" aria-controls="mainTabsMenu" onclick="toggleTabsMenu(event)" title="Bấm để chuyển tab / chế độ"><span id="activeTabPillLabel">🎯 Blind-Test</span><span class="tabs-chev" aria-hidden="true">▾</span></button>
+      <button id="tabsToggleBtn" class="tabs-toggle-btn" type="button" aria-expanded="false" aria-controls="mainTabsMenu" onclick="toggleTabsMenu(event)" title="Mở / ẩn danh sách tab">☰ Tab</button>
+      <nav id="mainTabsMenu" class="tabs" aria-label="Chuyển tab">
+        <button class="tab-btn active" data-tab="blind" onclick="switchTab('blind', this)">🎯 Blind-Test</button>
+        <button class="tab-btn" data-tab="wca" onclick="switchTab('wca', this)">🎲 Scramble WCA</button>
+        <button class="tab-btn" data-tab="train" onclick="switchTab('train', this)">🏋️ Tập luyện</button>
+        <button class="tab-btn" data-tab="ref" onclick="switchTab('ref', this)">📚 Tra cứu công thức</button>
+        <button class="tab-btn" data-tab="mirror" onclick="switchTab('mirror', this)">🪞 Cube 3D &amp; Chuyển đổi</button>
+      </nav>
     </div>
   </header>
 
@@ -775,6 +857,240 @@
       </div>
     </div>
   </section>
+
+  <section id="tab-wca" class="panel">
+    <style>
+      #tab-wca.active {
+        display: flex;
+        flex-direction: column;
+        height: calc(100dvh - 148px);
+        min-height: 480px;
+        max-height: 940px;
+        gap: 10px;
+        overflow: hidden;
+      }
+      @media (max-width: 820px) {
+        #tab-wca.active {
+          height: calc(100dvh - 182px);
+        }
+      }
+      #tab-wca .wca-stage {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      /* Scramble pinned at top */
+      #tab-wca .wca-scr-overlay {
+        position: relative;
+        z-index: 3;
+        background: rgba(11, 18, 32, 0.92);
+        border-bottom: 1px dashed var(--accent);
+        padding: 10px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      #tab-wca .wca-scr-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #tab-wca #wcaScrambleText {
+        text-align: center;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: clamp(1rem, 2.3vw, 1.4rem);
+        font-weight: 700;
+        color: #e0f2fe;
+        line-height: 1.3;
+        user-select: text;
+      }
+      /* Full-bleed timer pad occupying the stage */
+      #tab-wca #wcaTimerPad {
+        flex: 1 1 auto;
+        min-height: 0 !important;
+        height: 100%;
+        margin-bottom: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent;
+        padding: 18px 18px 148px 18px;
+      }
+      #tab-wca #wcaTimerPad.holding { background: rgba(239, 68, 68, 0.14); }
+      #tab-wca #wcaTimerPad.ready { background: rgba(34, 197, 94, 0.18); }
+      #tab-wca #wcaTimerPad.running { background: rgba(56, 189, 248, 0.14); }
+      #tab-wca #wcaTimerDisplay {
+        font-size: clamp(3.6rem, 13vw, 7.2rem) !important;
+      }
+      /* Bottom dock: history + actions (left) and 2D net (right) */
+      #tab-wca .wca-bottom-dock {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        z-index: 4;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: end;
+        pointer-events: none;
+      }
+      #tab-wca .wca-bottom-dock > * { pointer-events: auto; }
+      #tab-wca .wca-left-panel {
+        background: rgba(11, 18, 32, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+      }
+      #tab-wca .wca-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #tab-wca .wca-mini-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      #tab-wca .wca-mini-stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 3px 5px;
+        text-align: center;
+        font-size: 0.72rem;
+      }
+      #tab-wca .wca-mini-stat b { font-size: 0.9rem; color: var(--accent); display: block; line-height: 1.15; }
+      #tab-wca .history-list {
+        max-height: 64px;
+        border-radius: 7px;
+      }
+      #tab-wca .wca-net-trigger {
+        background: rgba(9, 13, 22, 0.96);
+        color: #7dd3fc;
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+      }
+      #tab-wca .wca-net-trigger:hover {
+        background: var(--accent);
+        color: #082f49;
+      }
+      .wca-net-modal {
+        position: relative;
+        width: min(680px, 96vw);
+        background: var(--card);
+        border: 1px solid var(--accent);
+        border-radius: 18px;
+        padding: 22px 24px 26px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+      .wca-net-modal h3 {
+        font-size: 1.25rem;
+        color: #e0f2fe;
+        padding-right: 48px;
+        margin-bottom: 14px;
+      }
+      .wca-net-stage {
+        background: #090d16;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      #wcaCubeCanvas {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        display: block;
+      }
+      @media (max-width: 640px) {
+        #tab-wca #wcaTimerPad { padding: 14px 12px 168px 12px; }
+        #tab-wca .wca-bottom-dock {
+          grid-template-columns: 1fr auto;
+          gap: 6px;
+        }
+        #tab-wca .history-list { max-height: 52px; }
+        #tab-wca .wca-net-trigger { padding: 10px 14px; font-size: 0.92rem; }
+      }
+    </style>
+
+    <div class="wca-stage">
+      <div class="wca-scr-overlay">
+        <div class="wca-scr-top">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="wcaStatusBadge" class="badge badge-group">Đang tải cubing.js...</span>
+            <span id="wcaMoveCount" class="note" style="margin:0;">0 moves</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button id="wcaGenBtn" class="btn btn-sm" type="button" onclick="generateWcaScramble()">🎲 Mới</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="copyWcaScramble()">📋 Copy</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="retryWcaEngine()">🔁</button>
+          </div>
+        </div>
+        <div id="wcaScrambleText">Đang khởi tạo bộ sinh scramble WCA...</div>
+      </div>
+
+      <div id="wcaTimerPad" class="timer-pad">
+        <div class="timer-display" id="wcaTimerDisplay">0.00</div>
+        <div class="timer-hint" id="wcaTimerHint">Giữ Space / chạm giữ → thả chạy</div>
+      </div>
+
+      <div class="wca-bottom-dock">
+        <div class="wca-left-panel">
+          <div class="wca-actions">
+            <button class="btn btn-green btn-sm" type="button" onclick="recordWcaSolve('OK')">✅ OK</button>
+            <button class="btn btn-amber btn-sm" type="button" onclick="recordWcaSolve('+2')">+2</button>
+            <button class="btn btn-red btn-sm" type="button" onclick="recordWcaSolve('DNF')">DNF</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="undoWcaSolve()">↩️</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="resetWcaSession()">🔄</button>
+          </div>
+          <div class="wca-mini-stats">
+            <div class="wca-mini-stat"><b id="wcaBest">—</b>Best</div>
+            <div class="wca-mini-stat"><b id="wcaMo3" style="color:var(--green)">—</b>Mo3</div>
+            <div class="wca-mini-stat"><b id="wcaAo5" style="color:var(--purple)">—</b>Ao5</div>
+            <div class="wca-mini-stat"><b id="wcaCount" style="color:var(--amber)">0</b>Lượt</div>
+          </div>
+          <div class="history-list" id="wcaHistoryList">
+            <div style="padding:6px;color:var(--muted);text-align:center;font-size:0.76rem;">Chưa có lượt solve</div>
+          </div>
+        </div>
+
+        <button id="wcaNetOpenBtn" class="wca-net-trigger" type="button" onclick="openWcaNetModal()" title="Mở bản đồ 2D Cube">2D</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="wcaNetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wcaNetTitle" onclick="if (event.target === this) closeWcaNetModal()">
+    <div class="wca-net-modal">
+      <button class="guide-close" type="button" aria-label="Đóng 2D Net" onclick="closeWcaNetModal()">✕</button>
+      <h3 id="wcaNetTitle">2D Net — Scramble Preview</h3>
+      <div class="wca-net-stage">
+        <canvas id="wcaCubeCanvas" width="640" height="340"></canvas>
+      </div>
+      <div id="wcaNetScrambleCaption" class="note" style="text-align:center; font-family:monospace; font-size:0.95rem; color:#e0f2fe;"></div>
+    </div>
+  </div>
 
   <footer class="wn-footer">
     <span></span>
@@ -1824,6 +2140,11 @@ document.addEventListener('keydown', e => {
     if (e.code === 'Escape') closeGuideModal();
     return;
   }
+  const netModal = document.getElementById('wcaNetModal');
+  if (netModal && netModal.classList.contains('is-open')) {
+    if (e.code === 'Escape') closeWcaNetModal();
+    return;
+  }
   const warnModal = document.getElementById('editWarnModal');
   if (warnModal && warnModal.classList.contains('is-open')) {
     if (e.code === 'Escape') closeEditWarnModal();
@@ -1853,11 +2174,39 @@ document.addEventListener('keyup', e => {
   if (e.code === 'Space') { e.preventDefault(); handleTimerUp(); }
 });
 
+function closeTabsMenu() {
+  const menu = document.getElementById('mainTabsMenu');
+  const btn = document.getElementById('tabsToggleBtn');
+  const pill = document.getElementById('activeTabPill');
+  if (menu) menu.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (pill) pill.setAttribute('aria-expanded', 'false');
+}
+function toggleTabsMenu(e) {
+  e?.stopPropagation();
+  const menu = document.getElementById('mainTabsMenu');
+  const btn = document.getElementById('tabsToggleBtn');
+  const pill = document.getElementById('activeTabPill');
+  if (!menu || !btn) return;
+  const nextOpen = !menu.classList.contains('open');
+  menu.classList.toggle('open', nextOpen);
+  btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+  if (pill) pill.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.tabs-wrap');
+  if (wrap && !wrap.contains(e.target)) closeTabsMenu();
+});
+
 function switchTab(name, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
-  btn?.classList.add('active');
+  const activeBtn = btn || document.querySelector(`.tab-btn[data-tab="${name}"]`);
+  activeBtn?.classList.add('active');
+  const pillLabel = document.getElementById('activeTabPillLabel');
+  if (pillLabel && activeBtn) pillLabel.textContent = activeBtn.textContent.trim();
+  closeTabsMenu();
   if (name === 'ref') renderRefTab();
   if (name === 'mirror') renderCube3DViewer();
   if (name === 'train') {
@@ -1937,10 +2286,22 @@ function toggleAnswer() {
   document.getElementById('answerNote').textContent = currentTrial.note || '';
 }
 
+function getTrialCaseLabel(trial) {
+  if (!trial) return '';
+  const rawSlot = (trial.slot || trial._slot || '').toLowerCase();
+  const slot = rawSlot === 'fl' ? 'FL' : 'FR';
+  return `${slot} #${trial.id}`;
+}
+
 function markResult(ok) {
   stats.total++;
   if (ok) stats.ok++;
-  stats.history.unshift({ ok, time: timerDisplay.textContent + 's' });
+  const caseLabel = getTrialCaseLabel(currentTrial);
+  stats.history.unshift({
+    ok,
+    time: timerDisplay.textContent + 's',
+    caseLabel
+  });
   renderStats();
   nextScramble();
 }
@@ -1949,7 +2310,10 @@ function renderStats() {
   statOk.textContent = stats.ok;
   statRate.textContent = (stats.total ? Math.round(stats.ok / stats.total * 100) : 0) + '%';
   historyList.innerHTML = stats.history.length
-    ? stats.history.slice(0, 30).map(h => `<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);font-size:0.85rem;"><span>${h.time}</span><span>${h.ok ? '✅' : '❌'}</span></div>`).join('')
+    ? stats.history.slice(0, 30).map(h => {
+        const meta = h.caseLabel ? ` <span style="color:var(--muted);font-size:0.78rem;">• ${escapeAttr(h.caseLabel)}</span>` : '';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:0.85rem;"><span>${h.time}${meta}</span><span>${h.ok ? '✅' : '❌'}</span></div>`;
+      }).join('')
     : `<div style="padding:12px;color:var(--muted);text-align:center;font-size:0.84rem;">Chưa có lượt tập</div>`;
 }
 function resetStats() { stats = { total: 0, ok: 0, history: [] }; renderStats(); }
@@ -1996,6 +2360,315 @@ document.querySelectorAll('.btn-nav-flash').forEach(btn => {
   btn.addEventListener('pointercancel', release);
   btn.addEventListener('pointerleave', release);
 });
+
+function renderCube2DNet(canvas, seq) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // WCA standard orientation for preview: U=White, F=Green, R=Red, L=Orange, B=Blue, D=Yellow
+  const WCA_PALETTE = {
+    U: '#f8fafc', // White
+    D: '#facc15', // Yellow
+    F: '#16a34a', // Green
+    B: '#2563eb', // Blue
+    R: '#dc2626', // Red
+    L: '#f97316'  // Orange
+  };
+
+  const state = createSolved(false, 'FR');
+  applyMoves3D(state, seq || '');
+
+  // Grid is 4 faces wide x 3 faces tall (12x9 stickers)
+  const margin = 10;
+  const gap = 8;
+  const cell = Math.floor(Math.min((W - margin * 2 - gap * 3) / 12, (H - margin * 2 - gap * 2) / 9));
+  const faceSize = cell * 3;
+  const totalW = faceSize * 4 + gap * 3;
+  const totalH = faceSize * 3 + gap * 2;
+  const ox = Math.floor((W - totalW) / 2);
+  const oy = Math.floor((H - totalH) / 2);
+
+  const layout = [
+    { f: 'U', gx: 1, gy: 0 },
+    { f: 'L', gx: 0, gy: 1 },
+    { f: 'F', gx: 1, gy: 1 },
+    { f: 'R', gx: 2, gy: 1 },
+    { f: 'B', gx: 3, gy: 1 },
+    { f: 'D', gx: 1, gy: 2 }
+  ];
+
+  for (const { f, gx, gy } of layout) {
+    const fx = ox + gx * (faceSize + gap);
+    const fy = oy + gy * (faceSize + gap);
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(fx - 2, fy - 2, faceSize + 4, faceSize + 4);
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const sticker = state[f][r * 3 + c];
+        const x = fx + c * cell;
+        const y = fy + r * cell;
+        ctx.fillStyle = WCA_PALETTE[sticker] || '#475569';
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+      }
+    }
+  }
+}
+
+/* ================= WCA 3x3 SCRAMBLE & TIMER ================= */
+const WCA_STORAGE_KEY = 'f2l_wca_3x3_session_v1';
+let wcaSession = { solves: [] };
+let wcaCurrentScramble = '';
+let wcaRandomScrambleFn = null;
+let wcaLoadingPromise = null;
+let wcaTimerState = 'idle', wcaHoldTimeout = null, wcaTimerInterval = null, wcaTimerStart = 0;
+
+function loadWcaSession() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WCA_STORAGE_KEY) || 'null');
+    if (raw && Array.isArray(raw.solves)) wcaSession.solves = raw.solves;
+  } catch {}
+}
+function saveWcaSession() {
+  try { localStorage.setItem(WCA_STORAGE_KEY, JSON.stringify(wcaSession)); } catch {}
+}
+function setWcaStatus(text, isReady) {
+  const el = document.getElementById('wcaStatusBadge');
+  if (!el) return;
+  el.textContent = text;
+  el.style.borderColor = isReady ? 'var(--green)' : 'var(--border)';
+  el.style.color = isReady ? '#86efac' : '#cbd5e1';
+}
+async function ensureWcaEngine() {
+  if (wcaRandomScrambleFn) return wcaRandomScrambleFn;
+  if (wcaLoadingPromise) return wcaLoadingPromise;
+  setWcaStatus('Đang tải cubing.js...', false);
+  wcaLoadingPromise = (async () => {
+    const mod = await import('https://cdn.skypack.dev/cubing/scramble');
+    if (typeof mod.randomScrambleForEvent !== 'function') {
+      throw new Error('randomScrambleForEvent unavailable');
+    }
+    wcaRandomScrambleFn = () => mod.randomScrambleForEvent('333');
+    setWcaStatus('WCA Random-State sẵn sàng', true);
+    return wcaRandomScrambleFn;
+  })().catch(err => {
+    wcaLoadingPromise = null;
+    setWcaStatus('Lỗi tải WCA (cần mạng)', false);
+    const scrEl = document.getElementById('wcaScrambleText');
+    if (scrEl) scrEl.textContent = 'Không tải được bộ sinh WCA. Bấm "Tải lại WCA".';
+    const btn = document.getElementById('wcaGenBtn');
+    if (btn) btn.disabled = true;
+    throw err;
+  });
+  return wcaLoadingPromise;
+}
+async function retryWcaEngine() {
+  wcaRandomScrambleFn = null;
+  wcaLoadingPromise = null;
+  const btn = document.getElementById('wcaGenBtn');
+  if (btn) btn.disabled = false;
+  await generateWcaScramble();
+}
+async function generateWcaScramble() {
+  const btn = document.getElementById('wcaGenBtn');
+  const scrEl = document.getElementById('wcaScrambleText');
+  try {
+    if (btn) btn.disabled = true;
+    const fn = await ensureWcaEngine();
+    const scrambleObj = await fn();
+    const text = String(scrambleObj?.toString?.() || scrambleObj || '').trim();
+    wcaCurrentScramble = text;
+    if (scrEl) scrEl.textContent = text || '—';
+    const moves = splitMoves(text);
+    const cntEl = document.getElementById('wcaMoveCount');
+    if (cntEl) cntEl.textContent = `${moves.length} moves`;
+    const cap = document.getElementById('wcaNetScrambleCaption');
+    if (cap) cap.textContent = text || '—';
+    renderCube2DNet(document.getElementById('wcaCubeCanvas'), text);
+    resetWcaTimerOnly();
+  } catch {
+    // status already updated
+  } finally {
+    if (btn && wcaRandomScrambleFn) btn.disabled = false;
+  }
+}
+function openWcaNetModal() {
+  const modal = document.getElementById('wcaNetModal');
+  if (!modal) return;
+  modal.classList.add('is-open');
+  const cap = document.getElementById('wcaNetScrambleCaption');
+  if (cap) cap.textContent = wcaCurrentScramble || '—';
+  renderCube2DNet(document.getElementById('wcaCubeCanvas'), wcaCurrentScramble || '');
+}
+function closeWcaNetModal() {
+  const modal = document.getElementById('wcaNetModal');
+  if (modal) modal.classList.remove('is-open');
+}
+function copyWcaScramble() {
+  if (wcaCurrentScramble) navigator.clipboard?.writeText(wcaCurrentScramble);
+}
+function effectiveSolveMs(s) {
+  if (!s || s.penalty === 'DNF') return Infinity;
+  return Number(s.baseMs || 0) + (s.penalty === '+2' ? 2000 : 0);
+}
+function formatSolveMs(ms) {
+  if (ms === Infinity) return 'DNF';
+  if (!Number.isFinite(ms) || ms < 0) return '—';
+  return (ms / 1000).toFixed(2);
+}
+function calcMo3(solves) {
+  if (solves.length < 3) return null;
+  const last3 = solves.slice(0, 3);
+  const vals = last3.map(effectiveSolveMs);
+  if (vals.some(v => !Number.isFinite(v))) return Infinity;
+  return vals.reduce((a, b) => a + b, 0) / 3;
+}
+function calcAo5(solves) {
+  if (solves.length < 5) return null;
+  const last5 = solves.slice(0, 5);
+  const vals = last5.map(effectiveSolveMs);
+  const dnfCount = vals.filter(v => !Number.isFinite(v)).length;
+  if (dnfCount >= 2) return Infinity;
+  const sorted = vals.slice().sort((a, b) => a - b);
+  const mid3 = sorted.slice(1, 4);
+  return mid3.reduce((a, b) => a + b, 0) / 3;
+}
+function renderWcaStats() {
+  const solves = wcaSession.solves;
+  const validVals = solves.map(effectiveSolveMs).filter(Number.isFinite);
+  const best = validVals.length ? Math.min(...validVals) : null;
+  const mo3 = calcMo3(solves);
+  const ao5 = calcAo5(solves);
+
+  document.getElementById('wcaBest').textContent = best === null ? '—' : formatSolveMs(best);
+  document.getElementById('wcaMo3').textContent = mo3 === null ? '—' : formatSolveMs(mo3);
+  document.getElementById('wcaAo5').textContent = ao5 === null ? '—' : formatSolveMs(ao5);
+  document.getElementById('wcaCount').textContent = String(solves.length);
+
+  const listEl = document.getElementById('wcaHistoryList');
+  if (!solves.length) {
+    listEl.innerHTML = `<div style="padding:12px;color:var(--muted);text-align:center;font-size:0.84rem;">Chưa có lượt solve</div>`;
+    return;
+  }
+  listEl.innerHTML = solves.slice(0, 40).map((s, idx) => {
+    const eff = effectiveSolveMs(s);
+    const label = s.penalty === 'DNF' ? 'DNF' : (formatSolveMs(eff) + (s.penalty === '+2' ? '+' : ''));
+    const num = solves.length - idx;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:0.85rem;"><span>#${num} • <strong>${label}</strong></span><span style="color:var(--muted);font-size:0.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%;" title="${escapeAttr(s.scramble || '')}">${escapeAttr(s.scramble || '')}</span></div>`;
+  }).join('');
+}
+function recordWcaSolve(penalty) {
+  const sec = parseFloat(document.getElementById('wcaTimerDisplay').textContent);
+  const baseMs = Number.isFinite(sec) ? Math.round(sec * 1000) : 0;
+  if (baseMs <= 0 && penalty !== 'DNF') return;
+  wcaSession.solves.unshift({
+    baseMs,
+    penalty: penalty || 'OK',
+    scramble: wcaCurrentScramble,
+    at: Date.now()
+  });
+  saveWcaSession();
+  renderWcaStats();
+  generateWcaScramble();
+}
+function undoWcaSolve() {
+  if (!wcaSession.solves.length) return;
+  wcaSession.solves.shift();
+  saveWcaSession();
+  renderWcaStats();
+}
+function resetWcaSession() {
+  wcaSession.solves = [];
+  saveWcaSession();
+  renderWcaStats();
+  resetWcaTimerOnly();
+}
+
+const wcaTimerPad = document.getElementById('wcaTimerPad');
+const wcaTimerDisplay = document.getElementById('wcaTimerDisplay');
+const wcaTimerHint = document.getElementById('wcaTimerHint');
+function setWcaTimerUI(state, hint) {
+  if (!wcaTimerPad) return;
+  wcaTimerPad.classList.remove('holding', 'ready', 'running');
+  if (state) wcaTimerPad.classList.add(state);
+  if (hint && wcaTimerHint) wcaTimerHint.textContent = hint;
+}
+function handleWcaTimerDown() {
+  if (wcaTimerState === 'running') {
+    clearInterval(wcaTimerInterval); wcaTimerInterval = null;
+    wcaTimerDisplay.textContent = ((performance.now() - wcaTimerStart) / 1000).toFixed(2);
+    wcaTimerState = 'stopped_wait_release';
+    setWcaTimerUI('', 'Đã dừng! Chọn OK / +2 / DNF hoặc thả ra');
+    return;
+  }
+  if (wcaTimerState === 'idle') {
+    wcaTimerState = 'holding';
+    setWcaTimerUI('holding', 'Đang giữ... chờ xanh lá');
+    wcaHoldTimeout = setTimeout(() => {
+      if (wcaTimerState === 'holding') {
+        wcaTimerState = 'ready';
+        wcaTimerDisplay.textContent = '0.00';
+        setWcaTimerUI('ready', 'Sẵn sàng! Thả ra để chạy');
+      }
+    }, HOLD_DELAY_MS);
+  }
+}
+function handleWcaTimerUp() {
+  if (wcaTimerState === 'stopped_wait_release') { wcaTimerState = 'idle'; setWcaTimerUI('', 'Chạm giữ (ĐT) hoặc giữ Space (PC)'); return; }
+  if (wcaTimerState === 'holding') { clearTimeout(wcaHoldTimeout); wcaTimerState = 'idle'; setWcaTimerUI('', 'Giữ chưa đủ lâu (~0.3s)'); return; }
+  if (wcaTimerState === 'ready') {
+    wcaTimerState = 'running'; wcaTimerStart = performance.now();
+    setWcaTimerUI('running', 'Đang chạy... Chạm / Space để dừng');
+    wcaTimerInterval = setInterval(() => {
+      wcaTimerDisplay.textContent = ((performance.now() - wcaTimerStart) / 1000).toFixed(2);
+    }, 10);
+  }
+}
+function resetWcaTimerOnly() {
+  clearTimeout(wcaHoldTimeout); clearInterval(wcaTimerInterval);
+  wcaTimerState = 'idle';
+  if (wcaTimerDisplay) wcaTimerDisplay.textContent = '0.00';
+  setWcaTimerUI('', 'Chạm giữ (ĐT) hoặc giữ Space (PC) chờ xanh lá → thả ra chạy');
+}
+if (wcaTimerPad) {
+  wcaTimerPad.addEventListener('pointerdown', e => { e.preventDefault(); wcaTimerPad.setPointerCapture?.(e.pointerId); handleWcaTimerDown(); });
+  wcaTimerPad.addEventListener('pointerup', e => { e.preventDefault(); handleWcaTimerUp(); });
+  wcaTimerPad.addEventListener('pointercancel', () => { if (wcaTimerState !== 'running') resetWcaTimerOnly(); });
+}
+
+// Hook WCA keyboard shortcuts inside global keydown/keyup
+const _origKeyDownHandler = document.onkeydown;
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (!document.getElementById('tab-wca')?.classList.contains('active')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handleWcaTimerDown(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); generateWcaScramble(); }
+});
+document.addEventListener('keyup', e => {
+  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (!document.getElementById('tab-wca')?.classList.contains('active')) return;
+  if (e.code === 'Space') { e.preventDefault(); handleWcaTimerUp(); }
+});
+
+// Hook switchTab for wca
+const _origSwitchTab = switchTab;
+switchTab = function(name, btn) {
+  _origSwitchTab(name, btn);
+  if (name === 'wca') {
+    loadWcaSession();
+    renderWcaStats();
+    if (!wcaCurrentScramble) generateWcaScramble();
+    else renderCube2DNet(document.getElementById('wcaCubeCanvas'), wcaCurrentScramble);
+  }
+};
+
+loadWcaSession();
+renderWcaStats();
+renderCube2DNet(document.getElementById('wcaCubeCanvas'), '');
 
 syncGroupFilterOptions();
 syncTrainGroupOptions();
