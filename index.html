@@ -2475,13 +2475,18 @@ async function ensureWcaEngine() {
   setWcaStatus('Đang tải cubing.js...', false);
 
   const sources = [
-    'https://esm.sh/cubing@0.42.0/scramble?bundle&target=es2022',
-    'https://esm.sh/cubing/scramble?bundle&target=es2022',
-    'https://cdn.jsdelivr.net/npm/cubing@0.42.0/scramble/+esm',
-    'https://cdn.jsdelivr.net/npm/cubing/scramble/+esm'
+    './vendor/wca-scramble-333.js',
+    'https://cdn.jsdelivr.net/npm/scramble-333@1.0.0/dist/index.js',
+    'https://esm.sh/cubing@0.42.0/scramble?bundle&target=es2022'
   ];
 
   wcaLoadingPromise = (async () => {
+    if (typeof window.WCA_SCRAMBLE_PROVIDER === 'function') {
+      wcaRandomScrambleFn = () => window.WCA_SCRAMBLE_PROVIDER('333');
+      setWcaStatus('WCA sẵn sàng (custom provider)', true);
+      return wcaRandomScrambleFn;
+    }
+
     const errors = [];
     for (const url of sources) {
       try {
@@ -2492,14 +2497,20 @@ async function ensureWcaEngine() {
           console.info('[WCA] Loaded from:', url);
           return wcaRandomScrambleFn;
         }
-        errors.push(`${url}: thiếu export randomScrambleForEvent`);
+        if (typeof mod.generateScramble === 'function') {
+          wcaRandomScrambleFn = () => mod.generateScramble();
+          setWcaStatus('WCA sẵn sàng', true);
+          console.info('[WCA] Loaded from:', url);
+          return wcaRandomScrambleFn;
+        }
+        errors.push(`${url}: thiếu hàm sinh scramble WCA`);
       } catch (err) {
         const msg = err && err.message ? err.message : String(err);
         errors.push(`${url}: ${msg}`);
         console.warn('[WCA] Source failed:', url, err);
       }
     }
-    throw new Error(errors.join(' | ') || 'Failed to load cubing/scramble from all CDNs');
+    throw new Error('Trình duyệt chặn worker chéo nguồn của cubing.js trên GitHub Pages. Cần đặt file bộ sinh WCA cùng repo (./vendor/wca-scramble-333.js) hoặc hook window.WCA_SCRAMBLE_PROVIDER.');
   })().catch(err => {
     wcaLoadingPromise = null;
     setWcaStatus('Lỗi tải WCA (xem Console)', false);
