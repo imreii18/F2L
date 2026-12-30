@@ -613,7 +613,7 @@
       <button id="tabsToggleBtn" class="tabs-toggle-btn" type="button" aria-expanded="false" aria-controls="mainTabsMenu" onclick="toggleTabsMenu(event)" title="Mở / ẩn danh sách tab">☰ Tab</button>
       <nav id="mainTabsMenu" class="tabs" aria-label="Chuyển tab">
         <button class="tab-btn active" data-tab="blind" onclick="switchTab('blind', this)">🎯 Blind-Test</button>
-        <button class="tab-btn" data-tab="wca" onclick="switchTab('wca', this)">🎲Fake Scramble WCA</button>
+        <button class="tab-btn" data-tab="wca" onclick="switchTab('wca', this)">🎲 Fake Scramble WCA</button>
         <button class="tab-btn" data-tab="train" onclick="switchTab('train', this)">🏋️ Tập luyện</button>
         <button class="tab-btn" data-tab="ref" onclick="switchTab('ref', this)">📚 Tra cứu công thức</button>
         <button class="tab-btn" data-tab="mirror" onclick="switchTab('mirror', this)">🪞 Cube 3D &amp; Chuyển đổi</button>
@@ -1066,7 +1066,7 @@
             <button class="btn btn-secondary btn-sm" type="button" onclick="resetWcaSession()">🔄</button>
           </div>
           <div class="note" style="margin:0; font-size:0.72rem; line-height:1.25; color:var(--muted);">
-            <span class="kbd">Space</span> Giờ • <span class="kbd">→</span> Mới • <span class="kbd">V</span>/<span class="kbd">M</span> 2D • <span class="kbd">C</span> Copy • <span class="kbd">R</span> Thử lại • <span class="kbd">1/2/3</span> OK/+2/DNF • <span class="kbd">Z</span> Hoàn tác
+            <span class="kbd">Space</span> Giờ • <span class="kbd">→</span> Mới • <span class="kbd">M</span> 2D • <span class="kbd">C</span> Copy • <span class="kbd">R</span> Thử lại • <span class="kbd">1/2/3</span> OK/+2/DNF • <span class="kbd">Z</span> Hoàn tác
           </div>
           <div class="wca-mini-stats">
             <div class="wca-mini-stat"><b id="wcaBest">—</b>Best</div>
@@ -1079,7 +1079,7 @@
           </div>
         </div>
 
-        <button id="wcaNetOpenBtn" class="wca-net-trigger" type="button" onclick="openWcaNetModal()" title="Mở bản đồ 2D Cube (Phím V / M)">2D</button>
+        <button id="wcaNetOpenBtn" class="wca-net-trigger" type="button" onclick="openWcaNetModal()" title="Mở bản đồ 2D Cube (Phím M)">2D</button>
       </div>
     </div>
   </section>
@@ -2773,6 +2773,8 @@ function undoWcaSolve() {
   wcaSession.solves.shift();
   saveWcaSession();
   renderWcaStats();
+  wcaAfterSpaceActionLocked = false;
+  focusWcaStageClean();
 }
 function resetWcaSession() {
   wcaSession.solves = [];
@@ -2795,7 +2797,9 @@ function handleWcaTimerDown() {
     clearInterval(wcaTimerInterval); wcaTimerInterval = null;
     wcaTimerDisplay.textContent = ((performance.now() - wcaTimerStart) / 1000).toFixed(2);
     wcaTimerState = 'stopped_wait_release';
-    setWcaTimerUI('', 'Đã dừng! Chọn OK / +2 / DNF hoặc thả ra');
+    wcaLastSpaceStoppedAt = performance.now();
+    wcaAfterSpaceActionLocked = false;
+    setWcaTimerUI('', 'Đã dừng! Bấm 1/2/3 lưu • Z hoàn tác bất cứ lúc nào');
     return;
   }
   if (wcaTimerState === 'idle') {
@@ -2828,7 +2832,7 @@ function resetWcaTimerOnly() {
   setWcaTimerUI('', 'Chạm giữ (ĐT) hoặc giữ Space (PC) chờ xanh lá → thả ra chạy');
 }
 if (wcaTimerPad) {
-  wcaTimerPad.addEventListener('pointerdown', e => { e.preventDefault(); wcaTimerPad.setPointerCapture?.(e.pointerId); handleWcaTimerDown(); });
+  wcaTimerPad.addEventListener('pointerdown', e => { e.preventDefault(); wcaTimerPad.dataset.lastPointerId = String(e.pointerId); wcaTimerPad.setPointerCapture?.(e.pointerId); handleWcaTimerDown(); });
   wcaTimerPad.addEventListener('pointerup', e => { e.preventDefault(); handleWcaTimerUp(); });
   wcaTimerPad.addEventListener('pointercancel', () => { if (wcaTimerState !== 'running') resetWcaTimerOnly(); });
 }
@@ -2840,26 +2844,59 @@ function toggleWcaNetModal() {
   else openWcaNetModal();
 }
 
-// Hook WCA keyboard shortcuts inside global keydown/keyup
-const _origKeyDownHandler = document.onkeydown;
+let wcaAfterSpaceActionLocked = false;
+let wcaLastSpaceStoppedAt = 0;
+
+function focusWcaStageClean() {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+}
+
+function releaseWcaPointerCapture() {
+  try {
+    if (wcaTimerPad && typeof wcaTimerPad.releasePointerCapture === 'function') {
+      wcaTimerPad.releasePointerCapture(wcaTimerPad.dataset.lastPointerId || 1);
+    }
+  } catch {}
+}
+
+// Hook WCA keyboard shortcuts inside global keydown/keyup (capture phase so nothing blocks Z after 1)
 document.addEventListener('keydown', e => {
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
   const netModal = document.getElementById('wcaNetModal');
   if (netModal && netModal.classList.contains('is-open')) {
-    if (e.code === 'KeyV' || e.code === 'KeyM') { e.preventDefault(); closeWcaNetModal(); }
+    if (e.code === 'KeyM') { e.preventDefault(); e.stopPropagation(); closeWcaNetModal(); }
     return;
   }
   if (!document.getElementById('tab-wca')?.classList.contains('active')) return;
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handleWcaTimerDown(); }
-  else if (e.code === 'ArrowRight') { e.preventDefault(); generateWcaScramble(); }
-  else if (e.code === 'KeyV' || e.code === 'KeyM') { e.preventDefault(); toggleWcaNetModal(); }
-  else if (e.code === 'KeyC') { e.preventDefault(); copyWcaScramble(); }
-  else if (e.code === 'KeyR') { e.preventDefault(); retryWcaEngine(); }
-  else if (e.key === '1') { e.preventDefault(); recordWcaSolve('OK'); }
-  else if (e.key === '2') { e.preventDefault(); recordWcaSolve('+2'); }
-  else if (e.key === '3') { e.preventDefault(); recordWcaSolve('DNF'); }
-  else if (e.code === 'KeyZ') { e.preventDefault(); undoWcaSolve(); }
-});
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) {
+      wcaAfterSpaceActionLocked = false;
+      handleWcaTimerDown();
+    }
+    return;
+  }
+  if (e.code === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); generateWcaScramble(); return; }
+  if (e.code === 'KeyM') { e.preventDefault(); e.stopPropagation(); toggleWcaNetModal(); return; }
+  if (e.code === 'KeyC') { e.preventDefault(); e.stopPropagation(); copyWcaScramble(); return; }
+  if (e.code === 'KeyR') { e.preventDefault(); e.stopPropagation(); retryWcaEngine(); return; }
+
+  const key = String(e.key || '').toLowerCase();
+  const isUndo = (e.code === 'KeyZ' || key === 'z');
+  if (key === '1' || key === '2' || key === '3' || isUndo) {
+    e.preventDefault();
+    e.stopPropagation();
+    releaseWcaPointerCapture();
+    if (wcaTimerState === 'stopped_wait_release') wcaTimerState = 'idle';
+    if (key === '1') recordWcaSolve('OK');
+    else if (key === '2') recordWcaSolve('+2');
+    else if (key === '3') recordWcaSolve('DNF');
+    else if (isUndo) undoWcaSolve();
+    focusWcaStageClean();
+  }
+}, true);
 document.addEventListener('keyup', e => {
   if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
   if (!document.getElementById('tab-wca')?.classList.contains('active')) return;
