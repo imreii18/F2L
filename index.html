@@ -798,6 +798,16 @@
           <option value="fr">Mode 3: FR (22 case)</option>
           <option value="fl">Mode 4: FL (19 case)</option>
         </select>
+        <select id="refGroupFilter" onchange="renderRefTab()">
+          <option value="all">Tất cả 41 thế</option>
+          <option value="1">Nhóm 1: Ghép cơ bản / Nhét thẳng (1–4)</option>
+          <option value="2">Nhóm 2: Tách cặp &amp; đưa về chuẩn (5–8)</option>
+          <option value="3">Nhóm 3: Góc đúng tầng, cạnh sai/ngược (9–16)</option>
+          <option value="4">Nhóm 4: Cặp dính sai / Góc úp–ngửa (17–24)</option>
+          <option value="5">Nhóm 5: Góc trong slot (25–30)</option>
+          <option value="6">Nhóm 6: Cạnh trong slot (31–36)</option>
+          <option value="7">Nhóm 7: Cả góc &amp; cạnh kẹt slot (37–41)</option>
+        </select>
         <input type="text" id="refSearch" placeholder="Tìm #id, nhóm, alg, scramble..." oninput="renderRefTab()" style="flex:1; min-width:180px;">
         <button class="btn btn-secondary btn-sm" onclick="exportCasesJSON()">📤 Xuất JSON</button>
         <button class="btn btn-secondary btn-sm" onclick="copyCasesCode()">📋 Copy JS</button>
@@ -1768,6 +1778,9 @@ function getEditKey(c) {
 function renderRefTab() {
   const mode = getCurrentMode();
   refModeSelect.value = mode;
+  const refGrpEl = document.getElementById('refGroupFilter');
+  if (refGrpEl) syncGroupFilterOptionsFor(refGrpEl, mode);
+  const grp = refGrpEl ? refGrpEl.value : 'all';
   const rawOverrides = loadOverrides(mode);
   const editCount = mode === 'dual'
     ? Object.keys(rawOverrides.fr || {}).length + Object.keys(rawOverrides.fl || {}).length
@@ -1778,6 +1791,7 @@ function renderRefTab() {
   document.getElementById('refOverrideBadge').textContent = `${editCount} bản sửa`;
 
   const items = getCases(mode).filter(c => {
+    if (grp !== 'all' && c.group !== Number(grp)) return false;
     if (!q) return true;
     return [c.id, c.group, c.slot, c.alg, c.otherAlg, c.scramble, c.note]
       .filter(Boolean).join(' ').toLowerCase().includes(q);
